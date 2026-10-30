@@ -197,20 +197,69 @@ Domain-based filtering on TLS SNI and HTTP host headers is one of the most commo
 !!! tip "Best practice"
     Implement a domain allowlist for egress traffic: explicitly allow only the domains your workloads need, and block everything else by default. This is an extremely common configuration we recommend because it flips the security model from trying to identify and block all bad destinations on the internet (an impossible task) to only allowing known-good domains your workloads actually need access to, blocking everything else by default, dramatically reducing the risk surface.
 
-Network Firewall inspects domain information from two sources:
+Network Firewall inspects domain information from three sources:
 
 * **TLS SNI** - The Server Name Indication field in the TLS Client Hello (matched with the `tls.sni` keyword)
 * **HTTP Host Header** - The Host header in plaintext HTTP requests (matched with the `http.host` keyword)
+* **Route 53 Resolver answers** - The domain name that Amazon Route 53 Resolver returned the destination IP address for (matched with the `aws_route_53_resolved_domain` keyword). See [Domain filtering with Route 53 Resolved IP Validation](#domain-filtering-with-route-53-resolved-ip-validation).
+
+TLS SNI and HTTP Host rules match the name that the client sends. They don't check that the destination IP address belongs to that name. [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html) adds that check.
 
 Domain-based rules match regardless of the destination port, depending on how you write the rule. The sample rules in this guide use `any` for the destination port, so they match TLS or HTTP traffic on any port. Domain-based rules also work regardless of whether the underlying connection uses IPv4 or IPv6, which is a significant advantage over IP-based filtering in dual-stack environments.
 
 For complete domain filtering rule examples (exact match, wildcard subdomain matching with dotprefix, PCRE for multiple domains in a single rule, and HTTP/HTTPS variants), see [Sample Suricata rules](../../sample-suricata-rules/docs/index.md#allow-rules-and-domain-allowlisting).
 
-### SNI manipulation and when to consider TLS inspection
+### Domain filtering with Route 53 Resolved IP Validation
 
-TLS SNI filtering is a common industry standard, but it has a known limitation: if a client system is compromised, it could craft TLS requests with a legitimate domain in the SNI field while connecting to a different (malicious) IP address. In practice, most customers accept this risk because a domain allowlist already dramatically reduces the attack surface. An unauthorized party must not only compromise the workload but also know which specific domains are on the allowlist.
+!!! note "New: October 21, 2026"
+    This section covers [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html), which launched on October 21, 2026. See [Recent launches](../../recent-launches/docs/index.md#route-53-resolved-ip-validation).
 
-For organizations that cannot accept this risk, enabling [TLS inspection](../../tls-inspection/docs/index.md) (decryption) eliminates this concern. When TLS is decrypted, the firewall validates that the SNI matches the certificate presented by the server. Mismatches are blocked automatically.
+Route 53 Resolved IP Validation adds two checks to the firewall. A setting on the [firewall policy](../../firewall-policy-configuration/docs/index.md#route-53-resolved-ip-validation) checks that Route 53 Resolver returned each connection's destination address for some domain name. Resolved-domain rules, written with the `aws_route_53_resolved_domain` keyword, check which name it was returned for. Resolved-domain rules need the policy setting. For how the feature works, see [Resolved IP validation in AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html).
+
+Use resolved-domain rules when:
+
+* Workloads reach non-HTTP destinations by name, such as SSH File Transfer Protocol (SFTP), SSH, Simple Mail Transfer Protocol (SMTP), databases, and message brokers, and the provider can change the addresses behind the name.
+* You allow HTTPS by SNI and want to block a client that sends an allowed SNI to a different server. See [SNI manipulation](#sni-manipulation).
+* You maintain IP sets or prefix lists that a scheduled job refreshes from DNS lookups. Resolved-domain rules can replace that job in the [supported deployment models](../../deployment-architecture/docs/index.md#route-53-resolved-ip-validation-and-deployment-models): distributed, and centralized with a Transit Gateway native attachment.
+
+Keep using other controls when:
+
+* **The destination has fixed, published IP ranges.** [IP set references](#ip-set-references) stay the right tool.
+* **You need to filter by URL path or inspect content.** The check works on the destination address only. Use [TLS inspection](../../tls-inspection/docs/index.md) for that.
+* **DNS doesn't go through Route 53 Resolver.** The firewall can validate only answers that Route 53 Resolver returned. See [Keep DNS on Route 53 Resolver](../../prerequisites/docs/index.md#keep-dns-on-route-53-resolver).
+
+!!! tip "Best practice"
+    A resolved-domain pass rule on the `ip` protocol with `any` as the port allows every protocol and port to the addresses that Route 53 Resolver returned for the name. To allow only what a workload needs, give allow rules an explicit protocol and destination port.
+
+Rules for the `aws_route_53_resolved_domain` keyword:
+
+* Enclose the value in double quotation marks.
+* Use one `aws_route_53_resolved_domain` keyword in each rule. To match more than one name, use one comma-separated value: `"api.example.com,cdn.example.com"`. The rule matches if any name applies.
+* Write wildcards with a leading dot. `.example.com` matches `example.com` and any subdomain. `example.com` alone doesn't match `www.example.com`. Don't use an asterisk (`*.example.com`) or a trailing dot (`example.com.`).
+* Matching isn't case-sensitive.
+* Use the name that the client looks up. Route 53 Resolver records the queried name, not the CNAME targets in the answer. For example, if `www.example.org` is a CNAME to a content delivery network name, write the rule for `www.example.org`.
+* Use `tcp` for `reject` rules. `reject` isn't supported on the `ip` protocol.
+* Add `flow:to_server, established;`, as the developer guide examples do. The [`flow:` keyword guidance](#always-use-the-flow-keyword-on-all-tcp-or-ip-protocol-rules) applies here too.
+* Put the keyword in Suricata compatible stateful rules. Stateless rules don't support it.
+* On a firewall attached to a transit gateway, set `$HOME_NET` to your spoke VPC CIDR ranges (see [Setting $HOME_NET at the policy level](../../firewall-policy-configuration/docs/index.md#setting-home_net-at-the-policy-level)), or `$HOME_NET` rules don't match spoke traffic.
+
+For rule examples (SFTP and SSH, databases, deny lists, and TLS allow rules), see [Allow by resolved domain](../../sample-suricata-rules/docs/index.md#allow-by-resolved-domain) in Sample Suricata rules. For the full syntax, see [Match specific domains with resolved-domain rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation-rules.html).
+
+### SNI manipulation
+
+TLS SNI filtering is a common industry standard, but it has a known limitation: if a client system is compromised, it could craft TLS requests with a legitimate domain in the SNI field while connecting to a different (malicious) IP address. A domain allowlist already dramatically reduces the attack surface, because an unauthorized party must not only compromise the workload but also know which specific domains are on the allowlist.
+
+!!! note "New: October 21, 2026"
+    This section covers [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html), which launched on October 21, 2026. See [Recent launches](../../recent-launches/docs/index.md#route-53-resolved-ip-validation).
+
+!!! tip "Best practice"
+    Route 53 Resolved IP Validation blocks SNI spoofing on TLS allow lists without decryption: a connection passes only when the SNI names an allowed domain and the destination is an address that Route 53 Resolver returned for that name. See [Require the resolved domain on TLS allow rules](../../sample-suricata-rules/docs/index.md#require-the-resolved-domain-on-tls-allow-rules).
+
+Add the keyword to the rule even when the policy setting is on. The policy setting accepts an address that was returned for any name, so a client could resolve a name it controls, then connect to that address with an allowed SNI. The rule-level check requires the address to belong to the allowed name.
+
+The check confirms only that the address was returned for an allowed name. On content delivery networks and shared hosting, many names resolve to the same address, so a client can reach any site that shares that address.
+
+Use [TLS inspection](../../tls-inspection/docs/index.md) (decryption) when you need more than that: content inspection, URL path filtering, control over which site a client reaches on a shared address, or protection for traffic whose DNS doesn't go through Route 53 Resolver. When TLS is decrypted, the firewall validates that the SNI matches the certificate presented by the server. Mismatches are blocked automatically.
 
 ## Log allowed traffic
 

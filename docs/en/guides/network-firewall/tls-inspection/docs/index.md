@@ -12,7 +12,7 @@ TLS inspection adds cost (Advanced Inspection pricing tier), operational complex
 TLS inspection is appropriate when:
 
 * You need to inspect the **content** of encrypted traffic (HTTP headers, full URLs, request bodies) beyond just the TLS SNI domain name
-* You want built-in protection against TLS SNI manipulation (the firewall validates that SNI matches the server certificate automatically)
+* You want the firewall to validate that the SNI matches the server certificate. [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html) protects against SNI spoofing without decryption (see [SNI manipulation](../../customer-managed-rules/docs/index.md#sni-manipulation)).
 * Compliance requirements mandate inspection of encrypted traffic
 * You need URL-path-level filtering for HTTPS traffic using `aws_url_category` (which requires decryption to access the inner HTTP request)
 
@@ -80,6 +80,8 @@ With outbound TLS inspection, you can enable certificate revocation checking. Ne
 ## SNI manipulation protection
 
 When TLS inspection is enabled (either direction), Network Firewall automatically validates that the SNI in the Client Hello matches the certificate presented by the server. Mismatches are blocked and produce a TLS error log entry. This provides built-in protection against client-side SNI spoofing without any rule configuration.
+
+For traffic that you don't decrypt, [Route 53 Resolved IP Validation](../../customer-managed-rules/docs/index.md#sni-manipulation) blocks SNI spoofing by checking the destination IP address against Route 53 Resolver answers.
 
 ## Writing rules with TLS inspection
 

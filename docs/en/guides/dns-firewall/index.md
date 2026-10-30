@@ -68,6 +68,22 @@ By implementing Route 53 Resolver DNS Firewall, organizations can significantly 
 * Reduce unnecessary data processing costs
 * Implement in conjunction with other security controls
 
+
+### Use a DNS Firewall Rule Group for Network Firewall Route 53 Resolved IP Validation
+
+!!! note "New: October 21, 2026"
+    This section covers [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html), which launched on October 21, 2026. See [Recent launches](../network-firewall/recent-launches/docs/index.md#route-53-resolved-ip-validation).
+
+AWS Network Firewall [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html) checks each new connection's destination IP address against the answers that Route 53 Resolver returned to your VPCs. Network Firewall uses a DNS Firewall rule group to decide whose answers count.
+
+* An empty DNS Firewall rule group is enough to turn on the feature. A rule group with no rules that you use only for resolved IP validation doesn't incur DNS Firewall charges. Standard DNS Firewall pricing applies after you add rules to the rule group. See [Resolved IP validation with Network Firewall](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-resolved-ip-validation.html).
+* Associate the rule group with every VPC whose traffic the firewall inspects, and only with those VPCs. Use a separate rule group for each firewall deployment, not an organization-wide rule group from AWS Firewall Manager, which would add every VPC it reaches to the pool. See [Use one DNS Firewall rule group for each firewall deployment](../network-firewall/deployment-architecture/docs/index.md#use-one-dns-firewall-rule-group-for-each-firewall-deployment).
+* Share the rule group with [AWS Resource Access Manager (AWS RAM)](https://docs.aws.amazon.com/ram/latest/userguide/what-is.html) when the firewall is in a different account from the VPCs.
+* Keep DNS on Route 53 Resolver. Network Firewall can validate only answers that Route 53 Resolver returned, so block outbound DNS to external resolvers on ports 53 and 853 (DNS over TLS), and block known DNS over HTTPS endpoints with your own rules. See [Keep DNS on Route 53 Resolver](../network-firewall/prerequisites/docs/index.md#keep-dns-on-route-53-resolver).
+* Keep your DNS Firewall rules. The empty rule group turns on IP validation, but it doesn't block anything at the DNS layer. AWS managed domain lists and DNS Firewall Advanced rules still block malicious domains, DNS tunneling, and domain generation algorithms before a connection starts.
+
+[Reference: Route 53 Resolved IP Validation in the AWS Network Firewall Best Practices Guide](../network-firewall/firewall-policy-configuration/docs/index.md#route-53-resolved-ip-validation) and [Resolved IP validation in AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html)
+
 ## Implementation Guidance
 
 ### Initial Setup

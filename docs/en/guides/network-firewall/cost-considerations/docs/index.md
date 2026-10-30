@@ -17,6 +17,13 @@ Network Firewall pricing consists of:
 !!! note "How traffic processing is metered"
     Data processing charges are based on traffic that passes through the firewall endpoint once in each direction. The CloudWatch stateless `ReceivedBytes` metric is the most accurate representation of your billable GB processed. The `PrivateLinkEndpoints BytesProcessed` metric shows approximately double this amount due to internal packet handling. This does not reflect double billing.
 
+### Route 53 Resolved IP Validation
+
+!!! note "New: October 21, 2026"
+    This section covers [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html), which launched on October 21, 2026. See [Recent launches](../../recent-launches/docs/index.md#route-53-resolved-ip-validation).
+
+[Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html) is available at [no additional charge](https://aws.amazon.com/about-aws/whats-new/2026/10/network-firewall-route-53-ip-validation/) in all commercial AWS Regions (not the AWS GovCloud (US) or China Regions) where both AWS Network Firewall and Amazon Route 53 Resolver DNS Firewall are available. The feature needs a DNS Firewall rule group, which can be empty. A rule group with no rules that you use only for resolved IP validation doesn't incur DNS Firewall charges. Standard DNS Firewall pricing applies after you add rules to the rule group. See [Resolved IP validation with Network Firewall](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-resolved-ip-validation.html) and [Amazon Route 53 pricing](https://aws.amazon.com/route53/pricing/).
+
 ## NAT gateway bundled discount
 
 !!! tip "Best practice"

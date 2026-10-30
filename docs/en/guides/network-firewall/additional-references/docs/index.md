@@ -57,7 +57,8 @@ If you prefer to deploy the workshop into your own environment, the open-source 
 
 * [From log analysis to rule creation: How AWS Network Firewall automates domain-based security for outbound traffic](https://aws.amazon.com/blogs/security/from-log-analysis-to-rule-creation-how-aws-network-firewall-automates-domain-based-security-for-outbound-traffic/) - Traffic Analysis Mode for automated domain discovery and rule generation.
 * [Introducing Prefix Lists in AWS Network Firewall Stateful Rule Groups](https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-prefix-lists-in-aws-network-firewall-stateful-rule-groups/) - Using managed prefix lists as IP set references in rules.
-* [How to control non-HTTP and non-HTTPS traffic to a DNS domain with AWS Network Firewall and AWS Lambda](https://aws.amazon.com/blogs/security/how-to-control-non-http-and-non-https-traffic-to-a-dns-domain-with-aws-network-firewall-and-aws-lambda/) - Filtering non-web protocols by domain using dynamic IP resolution.
+* [How to control non-HTTP and non-HTTPS traffic to a DNS domain with AWS Network Firewall and AWS Lambda](https://aws.amazon.com/blogs/security/how-to-control-non-http-and-non-https-traffic-to-a-dns-domain-with-aws-network-firewall-and-aws-lambda/) - Filtering non-web protocols by domain using dynamic IP resolution. For workloads that use Route 53 Resolver, [resolved-domain rules](../../customer-managed-rules/docs/index.md#domain-filtering-with-route-53-resolved-ip-validation) now do this without a Lambda function.
+* [Introducing Route 53 Resolved IP Validation for AWS Network Firewall](https://aws.amazon.com/blogs/security/introducing-route-53-resolved-ip-validation-for-aws-network-firewall/) - Launch blog: allowing SFTP by domain name, and preventing SNI spoofing without TLS inspection.
 * [Use AWS Network Firewall to filter outbound HTTPS traffic from applications hosted on Amazon EKS and collect hostnames provided by SNI](https://aws.amazon.com/blogs/security/use-aws-network-firewall-to-filter-outbound-https-traffic-from-applications-hosted-on-amazon-eks/) - EKS-specific egress filtering patterns.
 
 ### TLS inspection
@@ -87,6 +88,12 @@ If you prefer to deploy the workshop into your own environment, the open-source 
 * [Stream exception policy](https://docs.aws.amazon.com/network-firewall/latest/developerguide/stream-exception-policy.html) - Midstream flow handling options.
 * [TLS inspection configurations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/tls-inspection-configurations.html) - TLS decryption setup reference.
 * [Troubleshooting AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/troubleshooting.html) - General troubleshooting guide.
+* [Resolved IP validation in AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html) - How Route 53 Resolved IP Validation works, with getting started steps.
+* [Configure resolved IP validation on the firewall policy](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation-policy-setting.html) - The policy setting, Action, Source IP ranges, and bypass ranges.
+* [Match specific domains with resolved-domain rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation-rules.html) - The `aws_route_53_resolved_domain` keyword and domain list target type.
+* [Configuration recommendations for resolved IP validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation-recommendations.html) - Supported deployment models and rollout recommendations.
+* [Monitoring and troubleshooting resolved IP validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation-troubleshooting.html) - Log fields, metrics, and common failures.
+* [Resolved IP validation with Network Firewall](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-resolved-ip-validation.html) - The Route 53 side: DNS Firewall rule group, association, and pricing.
 
 ## Related guides
 

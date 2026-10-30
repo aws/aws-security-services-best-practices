@@ -26,6 +26,7 @@ If you just want to know what to do without reading the reasoning behind it, see
 | [Logging and monitoring](./logging-and-monitoring/docs/index.md) | Alert and flow log types, logging destinations, log analysis patterns, CloudWatch dashboards, and operational alarms |
 | [Cost considerations](./cost-considerations/docs/index.md) | Pricing dimensions, NAT gateway bundled pricing, data processing cost optimization, and strategies for reducing per-GB costs |
 | [Additional references](./additional-references/docs/index.md) | Workshops, videos, blog posts, and sample code for hands-on learning |
+| [Recent launches](./recent-launches/docs/index.md) | Network Firewall launches since this guide was published, and the sections of the guide that each launch changed |
 
 ## What is AWS Network Firewall?
 
@@ -44,6 +45,7 @@ These are the primary reasons to deploy Network Firewall. Each links to the sect
 | Capability | What it does | Guide section |
 |-----------|-------------|---------------|
 | Domain-based filtering | Allow or deny outbound traffic by domain name using TLS SNI and HTTP host header inspection. This works without TLS decryption for any traffic where the SNI or host header is visible, making it the most common starting point for egress security. | [Domain filtering](./customer-managed-rules/docs/index.md#domain-filtering) |
+| [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html) | Check each new connection's destination IP address against the answers that Amazon Route 53 Resolver returned. Allow non-HTTP traffic such as SFTP, SSH, and database connections by domain name, and block SNI spoofing on TLS allow lists without decryption. | [Domain filtering with Route 53 Resolved IP Validation](./customer-managed-rules/docs/index.md#domain-filtering-with-route-53-resolved-ip-validation) |
 | Managed threat detection | AWS-maintained threat signature rule groups that detect malware, exploits, botnets, and credential phishing. Active Threat Defense uses intelligence from AWS threat sensors to block communication with known malicious destinations. Partner managed rules provide additional threat intelligence from third-party security vendors. | [AWS Managed Rules](./aws-managed-rules/docs/index.md) |
 | URL and domain category filtering | Block or allow traffic by AWS-maintained content categories such as social networking, gambling, command and control, and malware domains. | [URL and domain category filtering](./sample-suricata-rules/docs/index.md#domain-category-blocking) |
 | Protocol detection | Identify application-layer protocols regardless of port number, allowing you to enforce that only HTTP runs on port 80 or block SSH on non-standard ports. | [Customer managed rules](./customer-managed-rules/docs/index.md) |

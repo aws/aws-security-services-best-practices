@@ -52,6 +52,16 @@ Amazon Route 53 Resolver DNS Firewall operates at the DNS resolution layer, bloc
 
 Deploy both together: DNS Firewall protects the DNS egress path at the lowest cost, while Network Firewall provides stateful inspection on the data path.
 
+#### Keep DNS on Route 53 Resolver
+
+!!! note "New: October 21, 2026"
+    This section covers [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html), which launched on October 21, 2026. See [Recent launches](../../recent-launches/docs/index.md#route-53-resolved-ip-validation).
+
+[Route 53 Resolved IP Validation](../../customer-managed-rules/docs/index.md#domain-filtering-with-route-53-resolved-ip-validation) can validate only answers that Amazon Route 53 Resolver returned. Route 53 Resolver endpoints and DNS servers that you reach through a Resolver forwarding rule work. DNS over HTTPS (DoH), DNS over TLS (DoT), and external resolvers aren't covered.
+
+!!! tip "Best practice"
+    Block outbound DNS to external resolvers on TCP and UDP ports 53 and 853, and block known DoH endpoints with your own rules, so that workloads can't bypass Route 53 Resolver. The policy check alone doesn't do this: once any client looks up a public resolver's name, such as `dns.google`, that resolver's addresses pass the check.
+
 ### Security groups
 
 Security groups are not optional. Every elastic network interface (ENI) in a VPC must have a security group attached, and security groups provide the first and last line of defense at the instance level. Network Firewall complements security groups by adding protocol-aware inspection, IPS signatures, domain-based filtering, explicit deny, and support for a large number of rules that security groups cannot perform. Security groups complement Network Firewall by restricting traffic at the instance level regardless of whether routing directs traffic through a firewall endpoint.

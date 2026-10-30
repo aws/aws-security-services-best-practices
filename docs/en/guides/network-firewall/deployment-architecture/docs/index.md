@@ -13,7 +13,7 @@ Centralized deployment places Network Firewall in a hub position where traffic f
 
 ### Centralizing with Transit Gateway native attachment
 
-AWS Network Firewall supports [native integration with AWS Transit Gateway](https://aws.amazon.com/about-aws/whats-new/2025/07/aws-network-firewall-native-transit-gateway-support/) that attaches a firewall directly to a Transit Gateway as a network function attachment, eliminating the need to create and manage a dedicated inspection VPC. This is the recommended centralized model for new deployments.
+AWS Network Firewall supports [native integration with AWS Transit Gateway](https://aws.amazon.com/about-aws/whats-new/2025/07/aws-network-firewall-native-transit-gateway-support/) that attaches a firewall directly to a Transit Gateway as a network function attachment, eliminating the need to create and manage a dedicated inspection VPC. This is the recommended centralized model for new deployments. It is also the only centralized model that supports [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html). The attachment carries each client's Availability Zone with the traffic, and the firewall validates against that zone, wherever the flow lands. Connections therefore validate across zones, for East-West traffic, and when Transit Gateway sends a flow to an endpoint in another zone. List your spoke VPC CIDR ranges in [**Source IP ranges**](../../firewall-policy-configuration/docs/index.md#set-source-ip-ranges-in-a-centralized-deployment). The default for a transit gateway-attached firewall is `10.0.0.0/16`, so without your list, spokes outside that range aren't checked. See [Route 53 Resolved IP Validation and deployment models](#route-53-resolved-ip-validation-and-deployment-models).
 
 For a detailed walkthrough of architectural patterns with this feature, see [Deployment models for AWS Network Firewall: Transit Gateway attachment and multiple VPC endpoints](https://aws.amazon.com/blogs/networking-and-content-delivery/deployment-models-for-aws-network-firewall-transit-gateway-attachment-and-multiple-vpc-endpoints/).
 
@@ -28,6 +28,14 @@ Supports [Flexible Cost Allocation for Transit Gateway](https://docs.aws.amazon.
 For migration guidance from a traditional inspection VPC to native TGW attachment, see [Why and how to migrate to a Transit Gateway-attached AWS Network Firewall](https://aws.amazon.com/blogs/security/why-and-how-to-migrate-to-a-transit-gateway-attached-aws-network-firewall/).
 
 ### Centralizing with an inspection VPC
+
+!!! warning "Route 53 Resolved IP Validation isn't supported in this model"
+    A Transit Gateway VPC attachment doesn't carry the client's Availability Zone, so each firewall endpoint validates against the DNS answers recorded in its own zone. The firewall doesn't block the configuration, but validation is correct only while every connection reaches the endpoint in the client's zone:
+
+    * **Works:** egress, when the inspection VPC has a firewall endpoint and a Transit Gateway attachment subnet in every Availability Zone ID that your spoke VPCs use, with appliance mode on or off.
+    * **Fails closed:** every connection from a spoke in a zone with no inspection endpoint; East-West traffic between zones, because appliance mode can send the flow to either zone's endpoint; and any time Transit Gateway moves traffic to another zone, such as during a zone failover.
+
+    See [Route 53 Resolved IP Validation and deployment models](#route-53-resolved-ip-validation-and-deployment-models).
 
 This is the original centralized model that existed before Transit Gateway native attachment. Network Firewall is deployed into a customer-managed inspection VPC attached to Transit Gateway. You create and manage the VPC, subnets, firewall endpoints, and route tables yourself.
 
@@ -102,6 +110,8 @@ For a detailed walkthrough of architectural patterns with this feature, see [Dep
 
 A primary firewall is created in one account/VPC, and secondary endpoints are associated in other VPCs (same account or cross-account via AWS RAM). All endpoints share the same firewall policy and rule groups. Secondary endpoints are charged at a reduced hourly rate.
 
+For [Route 53 Resolved IP Validation](#route-53-resolved-ip-validation-and-deployment-models) with secondary endpoints in other VPCs, list those VPCs' CIDR ranges in **Source IP ranges** so the scope is explicit.
+
 ![Distributed deployment with multiple VPC endpoint associations sharing a single firewall](../../../../images/network-firewall/multi-endpoint.png)
 
 **Architectural constraint for egress:**
@@ -132,6 +142,51 @@ Before reaching for a combined model, check whether the requirement that is driv
 * **A workload that needs its own policy or its own failure domain.** [Multiple VPC endpoint associations](#distributed-with-multiple-vpc-endpoint-associations) give you AZ-local endpoints in individual VPCs while keeping one firewall and one policy, which covers most of what people reach for a combined model to achieve.
 
 If you do end up running more than one deployment model, keep the number of distinct firewall policies as small as possible and manage them from the same infrastructure as code repository so they cannot drift apart.
+
+## Route 53 Resolved IP Validation and deployment models
+
+!!! note "New: October 21, 2026"
+    This section covers [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html), which launched on October 21, 2026. See [Recent launches](../../recent-launches/docs/index.md#route-53-resolved-ip-validation).
+
+Route 53 Resolved IP Validation is supported in two deployment models: **distributed**, with a firewall endpoint in each Availability Zone of the VPC it protects (including multiple VPC endpoint associations), and **centralized with a Transit Gateway native attachment** (a transit gateway-attached firewall).
+
+Check these before you enforce:
+
+* **Deployment model:** distributed with zone-aligned routing, or a transit gateway-attached firewall.
+* **Dedicated rule group:** one DNS Firewall rule group for each firewall deployment, associated with every VPC whose clients the firewall checks, and with no others. See [Use one DNS Firewall rule group for each firewall deployment](#use-one-dns-firewall-rule-group-for-each-firewall-deployment).
+* **Source IP ranges:** in a centralized deployment, or with secondary endpoints in other VPCs, list the client VPC CIDR ranges. See [Set Source IP ranges in a centralized deployment](../../firewall-policy-configuration/docs/index.md#set-source-ip-ranges-in-a-centralized-deployment).
+* **Alert first:** keep **Action** at **Alert** for about 24 hours, until `DnsUnresolvedFlows` settles, then switch to **Drop** or **Reject**. See [Roll out in alert mode first](../../firewall-policy-configuration/docs/index.md#roll-out-in-alert-mode-first).
+* **Clients that resolve elsewhere:** custom DNS servers, DNS over HTTPS, and hardcoded IP addresses fail validation. Exempt legitimate cases with **Bypass destination validation IP ranges** or **Source IP ranges**. See [Keep DNS on Route 53 Resolver](../../prerequisites/docs/index.md#keep-dns-on-route-53-resolver).
+* **Availability Zones:** confirm `DnsAzUnavailableFlows` is zero before you add resolved-domain rules. See [Check Availability Zone support](#check-availability-zone-support).
+
+**Why only these two.** Route 53 Resolver records each DNS answer only in the Availability Zone where it resolved the query. The firewall checks a connection against the answers recorded in one zone:
+
+* A firewall attached natively to a transit gateway uses the **client's** zone, because the attachment carries it with the traffic.
+* Every other model uses the **firewall endpoint's** zone. If a connection reaches an endpoint in another zone, the firewall doesn't find the client's lookup. The connection fails validation as unresolved, and the firewall applies your **Action**. **Drop** and **Reject** block it (fail closed). **Alert** passes it and logs the failure.
+
+A distributed firewall keeps each client on its own zone's endpoint through zone-aligned routing. In a self-built inspection VPC or behind Cloud WAN, the transit gateway or core network chooses the endpoint, so a flow can land in another zone.
+
+Match zones by Availability Zone ID (for example, `use1-az1`), not by name, because zone names map to different zones in different accounts.
+
+In every centralized model, the DNS Firewall rule group must be associated with the spoke VPCs where clients resolve names. Associating it only with the inspection VPC doesn't record spoke lookups. If spokes resolve through a Route 53 Resolver inbound endpoint in a shared VPC, answers are recorded in the zone of the endpoint IP address that the client queried. Clients spread queries across all of the endpoint's addresses, so this doesn't keep lookups in the client's zone.
+
+!!! tip "Find cross-zone paths before you enforce"
+    In **Alert** mode, a connection that reaches an endpoint in another zone logs `route53_resolved_ip` as `false` in the flow logs, with the endpoint's zone in `availability_zone`, and counts in `DnsUnresolvedFlows`, not `DnsAzUnavailableFlows`. Compare the endpoint zone with the client's subnet zone to find routing that isn't zone-aligned.
+
+For the service team's recommendations, see [Configuration recommendations for resolved IP validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation-recommendations.html). For where the feature fits in a layered egress design with DNS Firewall, see [Roll out resolved IP validation in alert mode](https://aws.github.io/aws-networking-best-practices/security/outbound/#roll-out-resolved-ip-validation-in-alert-mode) in the AWS Networking Best Practices guide.
+
+### Use one DNS Firewall rule group for each firewall deployment
+
+Every VPC that is associated with the [DNS Firewall rule group](../../../dns-firewall/index.md#use-a-dns-firewall-rule-group-for-network-firewall-route-53-resolved-ip-validation) adds its answers to one shared pool. An address that any of those VPCs resolved is valid for all of them. Associate the rule group with the VPCs behind one firewall deployment only, and use a separate rule group for each deployment. Don't use an organization-wide DNS Firewall rule group that [AWS Firewall Manager](#managing-across-accounts-with-aws-firewall-manager) associates with every VPC: every VPC it reaches joins the pool, which widens what the firewall accepts. Associate every VPC whose clients the firewall checks: lookups made in a VPC that isn't associated don't count, so its clients fail validation unless another associated VPC resolved the same address.
+
+When the firewall is in a different account from the VPCs, share the rule group with [AWS RAM](#resource-sharing-with-aws-ram). [Route 53 Profiles](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/profiles.html) can associate the rule group with VPCs in the same account. A Profile doesn't give another account access to the rule group, so it doesn't replace AWS RAM.
+
+### Check Availability Zone support
+
+Route 53 Resolved IP Validation isn't available in every Availability Zone. Traffic from an unsupported zone can't be validated. For a firewall with VPC endpoints, that is the zone of the firewall endpoint. For a firewall attached to a transit gateway, it is the client's zone. In an unsupported zone, the policy check treats connections as failing and applies your **Action**, and resolved-domain rules drop the traffic that they inspect, whatever the rule's own action.
+
+!!! danger "Common misconfiguration"
+    Confirm that `DnsAzUnavailableFlows` is zero for the firewall before you add resolved-domain rules or switch to enforcement. If it isn't, keep **Action** at **Alert** for that firewall, or leave the affected clients out of **Source IP ranges**, until the traffic comes from a supported zone.
 
 ## AWS Network Firewall Proxy
 
@@ -211,6 +266,10 @@ A security team creates the firewall policy and rule groups centrally, then shar
 ### Multi-endpoint pattern
 
 The primary firewall owner shares the **firewall** via AWS RAM so spoke accounts can create secondary VPC endpoint associations. Spoke accounts create endpoints in their VPCs that route traffic to the shared firewall. The firewall owner retains full control over the policy and rule groups.
+
+### DNS Firewall rule group for Route 53 Resolved IP Validation
+
+When a firewall uses Route 53 Resolved IP Validation and the VPCs it inspects are in other accounts, share the DNS Firewall rule group with AWS RAM so that each account can associate it with its VPCs. See [Use one DNS Firewall rule group for each firewall deployment](#use-one-dns-firewall-rule-group-for-each-firewall-deployment).
 
 ## What to read next
 

@@ -153,7 +153,7 @@ alert ip $HOME_NET any -> any [4444,666,3389] (msg:"Egress traffic to high risk 
 ### Alert on AWS service traffic (identify privatelink candidates)
 
 ```
-alert tls $HOME_NET any -> any any (alert; tls.sni; dotprefix; content:".amazonaws.com"; nocase; endswith; msg:"AWS traffic over NFW - consider VPC endpoint"; flow:to_server; sid:202501070;)
+alert tls $HOME_NET any -> any any (tls.sni; dotprefix; content:".amazonaws.com"; nocase; endswith; msg:"AWS traffic over NFW - consider VPC endpoint"; flow:to_server; sid:202501070;)
 ```
 
 **What it does:** Generates an alert for any TLS traffic to `*.amazonaws.com` domains flowing through the firewall.
@@ -195,7 +195,7 @@ alert ip any any -> any any (msg:"$HOME_NET may not be set right! Set it at the 
 
 These rules explicitly allow traffic. In a default-deny posture, your domain allowlist is what permits your workloads to reach the internet destinations they need.
 
-The FQDN rules in this section match on the TLS SNI and the HTTP Host header, not on DNS resolution. Both values are set by the client and can be spoofed, so a workload can present an allowed domain while connecting to a different destination. Treat these rules as a way to restrict egress to the domains you expect, not as proof of where the traffic is actually going.
+The FQDN rules in this section match on the TLS SNI and the HTTP Host header, not on DNS resolution. Both values are set by the client and can be spoofed, so a workload can present an allowed domain while connecting to a different destination. Treat these rules as a way to restrict egress to the domains you expect, not as proof of where the traffic is actually going. To check that the destination address belongs to the allowed domain, turn on [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html) and add the `aws_route_53_resolved_domain` keyword to the rule. See [Require the resolved domain on TLS allow rules](#require-the-resolved-domain-on-tls-allow-rules).
 
 ### Allow exact FQDNs
 
@@ -247,6 +247,77 @@ pass http $HOME_NET any -> any any (http.host; pcre:"/(^|\.)(example\.com|exampl
 * Suricata rules have a maximum length of 8,192 characters, which bounds how many domains one rule can hold.
 
 **When to skip:** If your allowlist is small enough to fit comfortably in individual `content` rules, use those instead. One domain per rule is easier to read, easier to review in a pull request, and gives you per-domain hit counts.
+
+### Allow by resolved domain
+
+!!! note "New: October 21, 2026"
+    This section covers [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html), which launched on October 21, 2026. See [Recent launches](../../recent-launches/docs/index.md#route-53-resolved-ip-validation).
+
+These rules use the `aws_route_53_resolved_domain` keyword, which matches a connection by the domain name that Amazon Route 53 Resolver returned its destination address for. They need [Route 53 Resolved IP Validation](../../firewall-policy-configuration/docs/index.md#route-53-resolved-ip-validation) turned on in the same firewall policy. Without it, the firewall reports a configuration error and the rules stop working. For the keyword rules and when to use it, see [Domain filtering with Route 53 Resolved IP Validation](../../customer-managed-rules/docs/index.md#domain-filtering-with-route-53-resolved-ip-validation).
+
+On a firewall attached to a transit gateway, set `$HOME_NET` to your spoke VPC CIDR ranges, or these rules don't match spoke traffic.
+
+#### Allow SFTP and SSH by domain
+
+```
+pass tcp $HOME_NET any -> $EXTERNAL_NET 22 (msg:"Allow SFTP and SSH to approved domains"; aws_route_53_resolved_domain:"files.partner.example.com,git.example.com"; flow:to_server, established; sid:300001; rev:1;)
+reject tcp $HOME_NET any -> $EXTERNAL_NET 22 (msg:"Block SSH to unapproved destinations"; flow:to_server, established; sid:300002; rev:1;)
+```
+
+**What it does:** The pass rule opens TCP port 22 only for connections to an address that Route 53 Resolver returned for `files.partner.example.com` or `git.example.com`. The reject rule closes port 22 to everything else. When the partner moves its server, the next DNS answer updates what the firewall accepts.
+
+**Why you want it:** SFTP and SSH carry no host name, so before this keyword the only option was an IP set that a scheduled job refreshed from DNS. The rule follows the provider's DNS with nothing to maintain.
+
+**Rule order:** In strict order, keep the pass rule above the reject rule, and make sure that no earlier rule group passes port 22 more broadly. The pass rule ends inspection for the rest of the stream (see [Pass rules end inspection for the rest of the stream](../../customer-managed-rules/docs/index.md#pass-rules-end-inspection-for-the-rest-of-the-stream)), so scope it to the port and names that the workload needs. To also require the SSH protocol on port 22, add a rule above the pass rule that rejects non-SSH traffic on that port, as in the developer guide's [TCP/22 servers non-SSH](https://docs.aws.amazon.com/network-firewall/latest/developerguide/suricata-examples.html#suricata-example-block-rules) example.
+
+#### Allow a database by hostname
+
+```
+pass tcp $HOME_NET any -> $EXTERNAL_NET 1433 (msg:"Allow SQL Server to db.example.net"; aws_route_53_resolved_domain:"db.example.net"; flow:to_server, established; sid:300010; rev:1;)
+pass tcp $HOME_NET any -> $EXTERNAL_NET 5432 (msg:"Allow PostgreSQL to pg.example.net"; aws_route_53_resolved_domain:"pg.example.net"; flow:to_server, established; sid:300011; rev:1;)
+reject tcp $HOME_NET any -> $EXTERNAL_NET [1433,5432] (msg:"Block database ports to other destinations"; flow:to_server, established; sid:300012; rev:1;)
+```
+
+**What it does:** Each database port opens only for the address that Route 53 Resolver returned for that database's name. The same pattern works for SMTP (25, 587), AMQP (5671), and other TCP services that your workloads reach by name.
+
+#### Block resolved domains with a domain list
+
+```
+{
+    "RulesSource": {
+        "RulesSourceList": {
+            "Targets": [
+                ".partner.example.com"
+            ],
+            "TargetTypes": [
+                "AWS_ROUTE_53_RESOLVED_DOMAIN"
+            ],
+            "GeneratedRulesType": "DENYLIST"
+        }
+    }
+}
+```
+
+**What it does:** Blocks connections, on any port, to an address that Route 53 Resolver returned for `partner.example.com` or any subdomain. In the console, select **DNS (Route 53 resolved domains)** under **Protocols**.
+
+**Limits of this form:**
+
+* **No port or protocol scope.** A domain list with only this target type generates `ip` rules for all ports, and you can't scope it to a port. For port-scoped rules, see [Allow SFTP and SSH by domain](#allow-sftp-and-ssh-by-domain).
+* **No default drop.** An allow list whose only target type is `AWS_ROUTE_53_RESOLVED_DOMAIN` allows matching traffic but doesn't add a rule that drops everything else, in either rule order.
+* **Reject is TCP only.** With the Reject action, the generated rule is `reject tcp`, so non-TCP traffic to the resolved address doesn't match.
+
+#### Require the resolved domain on TLS allow rules
+
+```
+pass tls $HOME_NET any -> $EXTERNAL_NET any (msg:"Allow api.example.com, SNI and resolved IP must match"; tls.sni; content:"api.example.com"; startswith; nocase; endswith; aws_route_53_resolved_domain:"api.example.com"; flow:to_server, established; sid:300020; rev:1;)
+pass tls $HOME_NET any -> $EXTERNAL_NET any (msg:"Allow *.example.org, SNI and resolved IP must match"; tls.sni; dotprefix; content:".example.org"; nocase; endswith; aws_route_53_resolved_domain:".example.org"; flow:to_server, established; sid:300021; rev:1;)
+```
+
+**What it does:** A connection with the SNI `api.example.com` passes only if its destination is an address that Route 53 Resolver returned for `api.example.com`. A spoofed connection presents the right name but goes to another address, so it doesn't match the pass rule, and your default drop blocks it.
+
+**Why you want it:** It blocks [SNI manipulation](../../customer-managed-rules/docs/index.md#sni-manipulation) without TLS inspection. Keep `startswith` and `endswith` (or `dotprefix` and `endswith`) on the `tls.sni` match. Without them, the content match also accepts SNI values that only contain the name, such as `xapi.example.com` or `api.example.com.attacker.example`.
+
+**Domain list form:** keep **HTTPS** selected under **Protocols** and also select **DNS (Route 53 resolved domains)**. In an allow list that combines `TLS_SNI` with `AWS_ROUTE_53_RESOLVED_DOMAIN`, Network Firewall adds the keyword to each TLS rule, so both conditions must match. Because the list includes `TLS_SNI`, it also generates the default drop for non-matching TLS traffic.
 
 ### Allow low-risk protocols silently
 
@@ -407,7 +478,7 @@ alert ip $HOME_NET any -> any 1389 (msg:"Possible Log4j callback"; flow:to_serve
 alert ip $HOME_NET any -> any [4444,666,3389] (msg:"Egress traffic to high risk port"; flow:to_server; sid:202501058;)
 
 # --- Alert on AWS Traffic (identify privatelink candidates) ---
-alert tls $HOME_NET any -> any any (alert; tls.sni; dotprefix; content:".amazonaws.com"; nocase; endswith; msg:"AWS traffic over NFW - consider VPC endpoint"; flow:to_server; sid:202501070;)
+alert tls $HOME_NET any -> any any (tls.sni; dotprefix; content:".amazonaws.com"; nocase; endswith; msg:"AWS traffic over NFW - consider VPC endpoint"; flow:to_server; sid:202501070;)
 
 # --- Allow Low-Risk Protocols ---
 pass ntp $HOME_NET any -> any 123 (flow:to_server; sid:202501034;)
@@ -420,6 +491,10 @@ pass icmp $HOME_NET any -> any any (flow:to_server; sid:202501035;)
 # pass tls $HOME_NET any -> any any (tls.sni; dotprefix; content:".yourcompany.com"; nocase; endswith; flow:to_server; sid:100002;)
 # Many domains in one rule (1 capacity unit total):
 # pass tls $HOME_NET any -> any any (tls.sni; pcre:"/(^|\.)(yourcompany\.com|yourapp\.com)$/i"; flow:to_server; sid:100003;)
+# With Route 53 Resolved IP Validation turned on in this policy (required, or the firewall reports an error):
+# pass tls $HOME_NET any -> any any (tls.sni; content:"api.yourapp.com"; startswith; nocase; endswith; aws_route_53_resolved_domain:"api.yourapp.com"; flow:to_server, established; sid:100004;)
+# pass tcp $HOME_NET any -> $EXTERNAL_NET 22 (msg:"Allow SFTP to partner"; aws_route_53_resolved_domain:"files.partner.example.com"; flow:to_server, established; sid:100005;)
+# reject tcp $HOME_NET any -> $EXTERNAL_NET 22 (msg:"Block SSH to unapproved destinations"; flow:to_server, established; sid:100006;)
 
 # --- Detect $HOME_NET Misconfiguration (always include) ---
 alert ip $HOME_NET any -> any any (noalert; flowbits:set,egress_from_home_net; flow:to_server; sid:8925324;)

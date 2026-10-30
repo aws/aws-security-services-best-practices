@@ -19,6 +19,7 @@ Alert logs are generated when traffic matches stateful rules with alert-producin
 * Direction (to_server or to_client)
 * Domain category information (when using URL/domain category filtering)
 * Rule group identity in the `aws_metadata.resource_arn` field, so the same SID in two different rule groups is still unambiguous
+* With [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html), `route53_resolved_ip` (whether Route 53 Resolver returned the destination address), and on records from resolved-domain rules, `route53_domain` and `route53_domain_validated`. The policy check itself writes no alert log record, even in alert mode. See [Route 53 Resolved IP Validation signals](#route-53-resolved-ip-validation-signals).
 
 !!! note "Understanding alert log actions"
     Alert log events show two action-related fields. The `alert.action` field shows "allowed" or "blocked," indicating whether the **alert rule itself** allowed or blocked. The `verdict.action` field shows the **final verdict** for the flow (pass, drop, reject, alert). An alert rule match shows `alert.action: "allowed"` even if the flow is ultimately dropped by a later rule or default action. Always check `verdict.action` for the true outcome.
@@ -33,6 +34,7 @@ Flow logs are published **after a flow has ended**, either gracefully (bidirecti
 * Flow duration, start/end timestamps
 * Application layer protocol detected (app_proto)
 * Flow ID (shared with alert logs for correlation)
+* With Route 53 Resolved IP Validation, `netflow.route53_resolved_ip` on the client-to-server record. This is where the policy check reports its result, in alert mode and after you enforce.
 
 For a single TCP flow, Suricata publishes two flow log events: one for client-to-server and one for server-to-client. Both share the same `flow_id`.
 
@@ -326,6 +328,7 @@ Network Firewall publishes metrics to CloudWatch automatically when the firewall
 * **`DroppedPackets` / `RejectedPackets`** - Traffic being dropped or rejected by stateful rules or default actions.
 * **`TLSReceivedPackets` / `TLSPassedPackets` / `TLSDroppedPackets`** - TLS inspection activity (when enabled).
 * **`TLSErrors`** - TLS inspection errors (SNI mismatch with server certificate, unsupported ciphers).
+* **`DnsResolvedFlows` / `DnsUnresolvedFlows` / `DnsResolutionErrorFlows` / `DnsAzUnavailableFlows`** - [Route 53 Resolved IP Validation](#route-53-resolved-ip-validation-signals) results per flow (dimensions `FirewallName`, `AvailabilityZone`, `Engine`). `DnsUnresolvedFlows` counts connections that fail the check, in alert mode too.
 
 For the full list of available metrics and dimensions, see [Network Firewall CloudWatch metrics](https://docs.aws.amazon.com/network-firewall/latest/developerguide/monitoring-cloudwatch.html).
 
@@ -336,7 +339,26 @@ Create these alarms in the CloudWatch console (**Alarms > Create alarm > Select 
 * **Alarm on `DroppedPackets` / `RejectedPackets` surges** - A sudden increase in dropped or rejected packets often signals a consuming workload changed its egress profile (new dependency, misconfigured application, or compromised resource). Use anomaly detection or set alarms on the rate of change rather than a fixed threshold, since the baseline varies by environment.
 * **Alarm on `StreamExceptionPolicyPackets`** - Sustained elevation indicates midstream flows, most commonly caused by asymmetric routing. A brief spike after a failover event is expected and should resolve within seconds. Alarm on sustained values above zero (or your established baseline) over a 5-minute period.
 * **Alarm on `TLSErrors`** - When TLS inspection is enabled, rising TLS error counts may indicate certificate issues, unsupported cipher suites, or applications that do not tolerate inspection. Alarm on any sustained increase above your baseline.
+* **Alarm on `DnsAzUnavailableFlows` above zero and on sustained `DnsUnresolvedFlows`** - When Route 53 Resolved IP Validation is on, the first means traffic arrives from an Availability Zone that can't validate it; the second means clients connect to addresses that Route 53 Resolver didn't return (cached answers, hard-coded addresses, or other resolvers).
 * **Monitor `ReceivedPackets` for traffic presence** - If `ReceivedPackets` drops to zero unexpectedly, traffic may no longer be routed to the firewall. Whether to alarm on this depends on your environment. If the firewall always has traffic flowing through it, a zero-traffic alarm helps detect routing misconfigurations. If traffic is intermittent or bursty, this alarm would generate noise.
+
+### Route 53 Resolved IP Validation signals
+
+!!! note "New: October 21, 2026"
+    This section covers [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html), which launched on October 21, 2026. See [Recent launches](../../recent-launches/docs/index.md#route-53-resolved-ip-validation).
+
+When you turn on [Route 53 Resolved IP Validation](../../firewall-policy-configuration/docs/index.md#route-53-resolved-ip-validation), watch these signals during the alert-mode rollout and after you enforce:
+
+| Signal | Where | What it tells you |
+|---|---|---|
+| `route53_resolved_ip: false` | Flow logs (`event.netflow.route53_resolved_ip`). Also on alert log records that another rule or a default action writes | The connection failed the policy check. In alert mode, enforcement would block it. After you enforce, a blocked connection shows only here, because the policy check writes no alert log record. |
+| `DnsUnresolvedFlows` | CloudWatch | Connections whose destination wasn't a recorded answer. Counts in alert mode too. |
+| `DnsAzUnavailableFlows` | CloudWatch | Connections from an Availability Zone that doesn't support the feature. Must be zero before you enforce or add resolved-domain rules. See [Check Availability Zone support](../../deployment-architecture/docs/index.md#check-availability-zone-support). |
+| `DnsResolutionErrorFlows` | CloudWatch | Flows where validation didn't complete because of an error. Their flow log records don't carry the `route53_resolved_ip` field, so the metric is the only signal. |
+| `DnsResolvedFlows` | CloudWatch | Connections that passed the check. |
+| `route53_domain`, `route53_domain_validated` | Alert logs | The domain name that a resolved-domain rule matched, and whether the destination was validated for it. Present only on records from resolved-domain rules that write an alert. |
+
+The logs don't say why a flow failed. Use the metrics to tell cached answers, hard-coded IP addresses, and unsupported zones apart, and use the [Destinations that fail Route 53 Resolved IP Validation](#destinations-that-fail-route-53-resolved-ip-validation-flow-logs) query to list them. For troubleshooting steps, see [Monitoring and troubleshooting resolved IP validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation-troubleshooting.html).
 
 ## Rule usage analysis with Suricata Rule Generator
 
@@ -497,6 +519,22 @@ filter event.tcp.tcp_flags = "00"
 filter event.tcp.tcp_flags = "02"
 | fields @timestamp, event.src_ip, event.dest_ip, event.dest_port, event.netflow.pkts
 | sort @timestamp desc
+| limit 50
+```
+
+### Destinations that fail Route 53 Resolved IP Validation (flow logs)
+
+**Question answered:** Which destinations would Route 53 Resolved IP Validation block if you switched from alert mode to enforcement?
+
+**When to run:** During the alert-mode rollout, before you change **Action** to Reject, and after any DNS or routing change.
+
+**What to look for:** For each destination, fix the client (cached answers, hard-coded addresses, other resolvers), add the address to **Bypass destination validation IP ranges**, or remove the client from **Source IP ranges**.
+
+```
+fields @timestamp, event.src_ip, event.dest_ip, event.dest_port, event.app_proto
+| filter event.event_type = "netflow" and event.netflow.route53_resolved_ip = 0
+| stats count(*) as flows by event.dest_ip, event.dest_port, event.app_proto
+| sort flows desc
 | limit 50
 ```
 

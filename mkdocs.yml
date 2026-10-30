@@ -86,6 +86,7 @@ nav:
       - Cost considerations: guides/network-firewall/cost-considerations/docs/index.md
       - Additional references: guides/network-firewall/additional-references/docs/index.md
       - Quick reference: guides/network-firewall/quick-reference/docs/index.md
+      - Recent launches: guides/network-firewall/recent-launches/docs/index.md
   - Amazon Route 53 Resolver DNS Firewall Best Practices: guides/dns-firewall/index.md
   - AWS Network Security Manager Best Practices:
       - Home: guides/network-security-manager/index.md

@@ -97,6 +97,9 @@ Setting $HOME_NET to all RFC 1918 ranges does not prevent managed threat signatu
 
 By setting $HOME_NET to all RFC 1918 ranges, rules tagged for internal deployment will correctly match lateral movement between any of your VPCs without any additional variable configuration.
 
+!!! tip "Source IP ranges for Route 53 Resolved IP Validation"
+    The **Source IP ranges** setting of [Route 53 Resolved IP Validation](#route-53-resolved-ip-validation) is separate from `$HOME_NET`. When you leave it out, the check covers the firewall VPC's CIDR ranges. A transit gateway-attached firewall has no VPC of its own, so its default is `10.0.0.0/16`. In a centralized deployment, list your spoke VPC CIDR ranges there too. In the API, an empty list turns the check off.
+
 ### Detecting misconfigured $HOME_NET
 
 !!! tip "Best practice"
@@ -175,6 +178,70 @@ For reference, other AWS services have their own idle timeouts that may interact
 * [Application Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html#connection-idle-timeout) (configurable)
 * [Network Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-idle-timeout.html) (configurable)
 * [EC2 connection tracking](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html#connection-tracking-timeouts) (configurable per ENI)
+
+## Route 53 Resolved IP Validation
+
+!!! note "New: October 21, 2026"
+    This section covers [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html), which launched on October 21, 2026. See [Recent launches](../../recent-launches/docs/index.md#route-53-resolved-ip-validation).
+
+The [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation-policy-setting.html) setting on the firewall policy checks the first packet of each new connection, before rule evaluation, and asks whether Amazon Route 53 Resolver returned the destination address to an associated VPC for any domain name. A connection that fails the check gets the **Action** you choose: Alert, Drop, or Reject. The setting is also required for [resolved-domain rules](../../customer-managed-rules/docs/index.md#domain-filtering-with-route-53-resolved-ip-validation).
+
+!!! tip "Best practice"
+    The setting works in alert mode without blocking traffic, so you can see what it would catch on any firewall that does egress filtering.
+
+### Roll out in alert mode first
+
+Network Firewall can validate an address only after a client resolves the name through Route 53 Resolver with the DNS Firewall rule group associated. Clients that cached a DNS answer before that point fail validation until they resolve the name again. Alert mode shows you what enforcement would block before it blocks anything.
+
+!!! danger "Common misconfiguration"
+    Check **Action** and **DNS expiry exception policy** before you save. If you turn on the setting with **Drop** or **Reject** on a production firewall, connections from clients with cached DNS answers fail as soon as the change deploys. Choose **Alert** and **Continue** for the first rollout.
+
+1. Turn on [flow logs and alert logs](../../logging-and-monitoring/docs/index.md#route-53-resolved-ip-validation-signals). In alert mode, the policy check writes no alert log record of its own. The result is in the flow logs.
+2. Create an [Amazon Route 53 Resolver DNS Firewall](../../../dns-firewall/index.md#use-a-dns-firewall-rule-group-for-network-firewall-route-53-resolved-ip-validation) rule group. It can be empty. Associate it with every VPC whose traffic goes through the firewall.
+3. In the firewall policy, turn on Route 53 Resolved IP validation with **Action** set to **Alert**, the rule group from step 2, and **DNS expiry exception policy** set to **Continue**.
+4. In a centralized deployment, enter your spoke VPC CIDR ranges in **Source IP ranges**. See [Set Source IP ranges in a centralized deployment](#set-source-ip-ranges-in-a-centralized-deployment).
+5. Watch the [logs and metrics](../../logging-and-monitoring/docs/index.md#route-53-resolved-ip-validation-signals) for about 24 hours while client DNS caches refresh. Check that `DnsAzUnavailableFlows` is zero.
+6. When `DnsUnresolvedFlows` settles and you can explain what remains, change **Action** to **Reject**. Add destinations that you allow by IP address, such as hard-coded addresses, to **Bypass destination validation IP ranges** first.
+
+Reject sends a TCP reset, so a blocked TCP client fails right away instead of waiting for a timeout. For non-TCP traffic, Reject drops the packet, the same as Drop.
+
+Recorded answers outlive their DNS time to live (TTL), so a short TTL alone doesn't cause connections to fail. When a recorded answer expires and traffic continues, the **DNS expiry exception policy** decides what happens to connections in progress. Some clients ignore TTLs or cache answers in the application, and their new connections fail validation after the record expires. Fix the client, or keep **Continue** so that connections in progress aren't cut. When a name moves to a new address, the next lookup adds the new address, and the old address stays valid for a while.
+
+### Add resolved-domain rules carefully during rollout
+
+The policy **Action** applies to the policy check only. A resolved-domain rule enforces its own action (pass, drop, or reject) from the moment you add it, even when the policy setting is in alert mode. Add resolved-domain rules after the policy check is clean, or write them with the `alert` action first and change the action after you review the alert logs.
+
+A pass rule, including a domain list allow rule, passes matching traffic without an alert log entry unless the rule has the `alert` keyword. For traffic that an existing allow list passes, use the `route53_resolved_ip` field in the flow logs during the alert period.
+
+### Set Source IP ranges in a centralized deployment
+
+A transit gateway-attached firewall has no VPC of its own, so if you leave **Source IP ranges** out, the policy check covers only `10.0.0.0/16` ([policy setting](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation-policy-setting.html)). Spoke traffic outside that range isn't checked, and nothing warns you. List the CIDR ranges of every spoke VPC whose clients you want checked. The scope also decides which connections carry the client's Availability Zone into the lookup: the firewall validates connections from clients outside the scope against the resolutions recorded in the firewall endpoint's own zone. **Source IP ranges** and **Bypass destination validation IP ranges** apply only to the policy check. Resolved-domain rules evaluate every source and destination that they match.
+
+### Configure it with infrastructure as code (IaC)
+
+The setting is the `Route53ResolvedIPValidation` object in the firewall policy. `Action`, `DNSFirewallRuleGroupId`, and `DNSExpiryExceptionPolicy` are required, and the API has no defaults, so set each value explicitly. `SourceIPRanges` and `BypassDestinationValidationIPRanges` are optional, with up to 100 IPv4 or IPv6 addresses or CIDR ranges each. This example turns on the setting in alert mode for a centralized firewall with two spoke VPCs:
+
+```
+"Route53ResolvedIPValidation": {
+    "Action": "ALERT",
+    "DNSFirewallRuleGroupId": "rslvr-frg-0123456789abcdef",
+    "DNSExpiryExceptionPolicy": "CONTINUE",
+    "SourceIPRanges": [
+        { "AddressDefinition": "10.1.0.0/16" },
+        { "AddressDefinition": "10.2.0.0/16" }
+    ]
+}
+```
+
+`update-firewall-policy` replaces the whole policy, so start from the current definition from `describe-firewall-policy`. Use an AWS CLI or SDK version that knows `Route53ResolvedIPValidation`. An older version drops the setting from the policy that it sends, which removes the setting without an error.
+
+If you set `SourceIPRanges`, give it at least one range. An empty list (`"SourceIPRanges": []`) turns the policy check off ([API reference](https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_Route53ResolvedIPValidation.html)). Changing `DNSFirewallRuleGroupId` later is processed asynchronously, and further changes to the setting are rejected until the policy returns to `ACTIVE`.
+
+!!! warning "Check your IaC tool before you rely on Source IP ranges"
+    If your IaC tool drops `SourceIPRanges`, a transit gateway-attached firewall silently falls back to the `10.0.0.0/16` default, and spoke traffic outside that range is not checked. After you deploy, run `aws network-firewall describe-firewall-policy` and confirm that `SourceIPRanges` lists your spoke ranges.
+
+!!! danger "Common misconfiguration"
+    If a policy has resolved-domain rules but not the setting, `DescribeFirewallPolicy` reports a `ROUTE53_RESOLVED_IP_VALIDATION_MISSING` error and those rules stay inactive. The firewall endpoints show an `ERROR` attachment status ("The firewall policy has configuration errors."), and traffic that those pass rules would allow is dropped by the default action. Network Firewall checks for this after the update succeeds, so add a check for the policy's errors to your deployment pipeline. To turn the setting off, remove the resolved-domain rules first.
 
 ## Flow Capture
 
