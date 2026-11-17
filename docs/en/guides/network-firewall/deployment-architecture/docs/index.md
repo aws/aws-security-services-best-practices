@@ -23,6 +23,8 @@ This model supports East-West (VPC-to-VPC) inspection, centralized internet egre
 
 Supports [Flexible Cost Allocation for Transit Gateway](https://docs.aws.amazon.com/vpc/latest/tgw/metering-policy.html) to charge back account owners for traffic they send through the centralized firewall. This cost allocation capability is only available with Transit Gateway-attached firewalls.
 
+[Context-aware rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules.html) (new November 2026) are supported only on Transit Gateway-attached firewalls. They match traffic by the VPC, subnet, security group, or Transit Gateway attachment that sends or receives it, and need a context store associated with the Transit Gateway.
+
 ![Transit Gateway-attached Network Firewall with centralized egress VPC](../../../../images/network-firewall/tgw-attached-firewall.png)
 
 For migration guidance from a traditional inspection VPC to native TGW attachment, see [Why and how to migrate to a Transit Gateway-attached AWS Network Firewall](https://aws.amazon.com/blogs/security/why-and-how-to-migrate-to-a-transit-gateway-attached-aws-network-firewall/).

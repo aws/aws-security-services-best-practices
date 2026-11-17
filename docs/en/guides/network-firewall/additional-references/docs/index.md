@@ -94,6 +94,9 @@ If you prefer to deploy the workshop into your own environment, the open-source 
 * [Configuration recommendations for resolved IP validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation-recommendations.html) - Supported deployment models and rollout recommendations.
 * [Monitoring and troubleshooting resolved IP validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation-troubleshooting.html) - Log fields, metrics, and common failures.
 * [Resolved IP validation with Network Firewall](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-resolved-ip-validation.html) - The Route 53 side: DNS Firewall rule group, association, and pricing.
+* [AWS Network Firewall firewall policy versions](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html) - Classic and Next Generation policies compared.
+* [Next Generation policies in AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policies-v2.html) - The firewall engine, the IPS engine, policy mode, and embedded rules.
+* [Context-aware rules in AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules.html) - Rules that match the VPC, subnet, security group, or Transit Gateway attachment of a flow.
 
 ## Related guides
 

@@ -4,7 +4,33 @@ This page lists AWS Network Firewall launches since this guide was published, an
 
 | Launch | Launched | Guide status | Guide update |
 |---|---|---|---|
+| [Next Generation firewall policy](#next-generation-firewall-policy) | November 10, 2026 | Mentioned November 17, 2026; full guidance to follow | This page, [Firewall policy configuration](../../firewall-policy-configuration/docs/index.md) |
+| [Context-aware rules](#context-aware-rules) | November 2026 | Mentioned November 17, 2026; full guidance to follow | This page, [Deployment architecture](../../deployment-architecture/docs/index.md#centralizing-with-transit-gateway-native-attachment) |
 | [Route 53 Resolved IP Validation](#route-53-resolved-ip-validation) | October 21, 2026 | Updated October 30, 2026 | [Pull request](https://github.com/aws/aws-security-services-best-practices/pulls?q=is%3Apr+%22Route+53+Resolved+IP+Validation+launch+updates%22) |
+
+## Next Generation firewall policy
+
+Network Firewall now offers a second kind of firewall policy. A [Next Generation policy](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policies-v2.html) filters traffic with two engines: a firewall engine for access control that drops traffic by default, and an IPS engine for threat detection that passes traffic by default. Firewall and IPS rules each have their own capacity, embedded rule groups draw capacity on demand, and the policy doesn't use stateless rule groups. AWS recommends a Next Generation policy for new firewalls. Classic Network Firewall policies remain fully supported, and existing policies keep working without changes.
+
+**Links:**
+
+* [What's New post](https://aws.amazon.com/about-aws/whats-new/2026/11/network-firewall-launches-ngfw-policy/)
+* [AWS Network Firewall firewall policy versions](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html) in the AWS Network Firewall Developer Guide
+* [Next Generation policies in AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policies-v2.html) in the AWS Network Firewall Developer Guide
+
+**How this changes the guide:** most of the policy and rule guidance in this guide was written for Classic policies (stateless rule groups, Strict rule ordering, and default actions). A note on [Firewall policy configuration](../../firewall-policy-configuration/docs/index.md) points to the Next Generation documentation until this guide covers Next Generation policies in full.
+
+## Context-aware rules
+
+[Context-aware rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules.html) match traffic by the AWS resources that send and receive it: a VPC, subnet, Amazon VPC security group, or transit gateway attachment. A rule references these resources by ID, so it applies to every resource inside those boundaries, including resources created after you write the rule. Context-aware rules work in both Next Generation and Classic policies. They're supported only on transit gateway-attached firewalls and need a context store associated with the transit gateway. Matching on the destination requires TCP-based rules, and flow logs record each flow's context even when no rule matches.
+
+**Links:**
+
+* [Context-aware rules in AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules.html) in the AWS Network Firewall Developer Guide
+* [Getting started with context-aware rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules-getting-started.html)
+* [Writing context-aware rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules-writing.html)
+
+**How this changes the guide:** [Centralizing with Transit Gateway native attachment](../../deployment-architecture/docs/index.md#centralizing-with-transit-gateway-native-attachment) now notes that context-aware rules need this deployment model.
 
 ## Route 53 Resolved IP Validation
 

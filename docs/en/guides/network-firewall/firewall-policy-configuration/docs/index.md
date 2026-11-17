@@ -5,6 +5,9 @@
 
 The [firewall policy](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policies.html) is the central resource that defines how AWS Network Firewall evaluates and handles traffic, controlling rule ordering, default behavior for unmatched traffic, network variables used in rules, and how the firewall handles edge cases like mid-stream connections and idle timeouts. Getting these settings right before writing rules prevents difficult-to-debug behavior later.
 
+!!! note "Next Generation policies (new November 10, 2026)"
+    This page covers Classic Network Firewall policies. Network Firewall also offers [Next Generation policies](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policies-v2.html), which use a firewall engine (drop by default) and an IPS engine (pass by default) and don't use stateless rule groups. AWS recommends a Next Generation policy for new firewalls; Classic policies remain fully supported. To compare the two, see [AWS Network Firewall firewall policy versions](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html). This guide will cover Next Generation policies in a later update.
+
 ## Rule ordering: always use Strict
 
 Network Firewall offers two options for how the Suricata engine processes stateful rules:
