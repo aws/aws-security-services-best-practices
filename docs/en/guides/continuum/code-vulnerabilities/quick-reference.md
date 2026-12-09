@@ -33,7 +33,7 @@ The highest-impact recommendations from this guide, without the reasoning behind
 | Wait for issue processing before concluding anything | A scan can succeed while issues and patches are still arriving. | [Follow issue processing](scans-and-remediation.md#2-follow-issue-processing) |
 | Describe traced issues as traced | Every issue in our runs was proved by source analysis. | [Read the evidence](index.md#read-the-evidence-before-acting) |
 | Treat every patch as a draft | A patch is a proposal, and delivery is not deployment. | [Review a patch](scans-and-remediation.md#4-review-and-validate-a-patch) |
-| Use custom findings to check another tool, and keep that tool | Continuum confirmed and re-rated most findings but added little new detection. | [Submit findings from another source](scans-and-remediation.md#optional-submit-findings-from-another-source) |
+| Send a small sample from one tool first, run a scan before you submit, and keep that tool | Continuum confirmed and re-rated most findings but added little new detection. | [Validate findings from other scanners](validate-other-scanners.md) |
 
 ## Cost
 

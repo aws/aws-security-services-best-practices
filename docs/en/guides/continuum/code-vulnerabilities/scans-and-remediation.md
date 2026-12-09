@@ -177,6 +177,6 @@ A document missing any of these is rejected. The following shows the shape. Repl
 
 A submitted finding stays `SUBMITTED` until a successful build includes its repository. If the next successful build does not include it, Continuum discards it with the reason `SOURCE_REPO_NOT_FOUND`. Check the file path against the repositories in the environment, and wait for a scan to finish before expecting an issue.
 
-Continuum validates the claim itself. A confirmed finding becomes an issue and can carry a different severity than the one you sent. A discarded finding keeps a reason you can read in the **Findings** view. Import a small sample first and compare the results with your tool's own before automating a larger feed. This contract does not establish compatibility with every scanner's native export format.
+Continuum validates the claim itself. A confirmed finding becomes an issue and can carry a different severity than the one you sent. A discarded finding keeps a reason you can read in the **Findings** view. For a full walkthrough, the supported classes, and an example script, see [validate findings from other scanners](validate-other-scanners.md). Import a small sample first and compare the results with your tool's own before automating a larger feed. This contract does not establish compatibility with every scanner's native export format.
 
 Continue to [ongoing operations](operations.md).
