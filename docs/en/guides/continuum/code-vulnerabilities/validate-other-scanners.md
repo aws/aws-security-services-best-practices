@@ -25,7 +25,6 @@ It does not fit runtime findings, such as an alert about live traffic, or a find
 | An environment that has completed at least one scan | Continuum checks each finding against the code in the latest successful build. A finding waits in `SUBMITTED` until a successful build contains its file. |
 | The file path as it appears in the scanned source | With several repositories in one environment, start the path with the repository name. |
 | Permission for `continuum:CreateCodeFinding` | The caller submits findings. |
-| A current AWS CLI or AWS SDK that includes the `continuum` commands | Older versions do not have them. |
 
 ## Supported OCSF classes
 
@@ -70,8 +69,19 @@ These are the fields that validation required in our tests. A document that miss
       --region <REGION>
     ```
 
-4. **Follow the status.** A finding moves from `SUBMITTED` to `VALIDATING` and ends as `CONFIRMED` or `DISCARDED`. Check it with `aws continuum get-code-finding`, or open the environment's **Findings** tab and filter by source.
-5. **Read the result.** A confirmed finding becomes an issue with its own severity, evidence, and patch. A discarded finding keeps a one-line status message.
+4. **Follow the status.** A finding moves from `SUBMITTED` to `VALIDATING` and ends as `CONFIRMED` or `DISCARDED`. In the console, a discarded finding shows as **Not actionable**. Check the status with `aws continuum get-code-finding`, or open the environment's **Findings** tab and use the **Submitted by you** filter.
+
+    ![The Findings tab filtered to findings you submitted, showing one Confirmed and one Not actionable](../../../images/continuum/validate-findings-list.png)
+
+5. **Read the result.** A confirmed finding becomes an issue with its own severity, evidence, and patch. A finding that is not actionable keeps a one-line status message. Open the finding and choose its lifecycle status to read it.
+
+## Submit one finding from the console
+
+For a single finding, choose **Create custom finding** on the environment's **Findings** tab. The **Form** tab asks for a title, a severity, an identifier (a CWE or a CVE), and the file path, with an optional description. For a build with several repositories, start the path with the repository name. The **JSON** tab accepts a full OCSF document.
+
+![The Create custom finding form with title, severity, identifier, file path, and description](../../../images/continuum/validate-create-custom-finding.png)
+
+The form says what happens if no build matches: the finding stays `Submitted`, and a later successful build can discard it if no repository matches the file path.
 
 ## An example: SARIF to Continuum
 
@@ -124,6 +134,7 @@ for run in json.load(open(sarif_path))["runs"]:
 
 ### What happened when we ran it
 
+
 We sent three findings to a test environment that had a completed scan, two from a hand-written document and the SARIF file above. The test code contains a command injection in an admin console and no SQL injection in the file we named.
 
 | Finding sent | Sent as | Result |
@@ -133,6 +144,16 @@ We sent three findings to a test environment that had a completed scan, two from
 | SQL injection in a file that has none | High | Discarded: "does not describe a security vulnerability in the code at the location it names" |
 
 The first two findings waited in `SUBMITTED` until a new scan finished building the environment's source. After that, validation took a few minutes for each.
+
+The issue that the two confirmed findings created is rated High, and its **Contributing findings** list shows both, one from each tool.
+
+![The issue overview with a High severity from likelihood and impact](../../../images/continuum/validate-issue-overview.png)
+
+![The issue's contributing findings, one from each tool](../../../images/continuum/validate-contributing-findings.png)
+
+The discarded finding opens with the reason in its lifecycle status details.
+
+![A Not actionable finding with the lifecycle status message that says it does not describe a vulnerability at that location](../../../images/continuum/validate-not-actionable-detail.png)
 
 ## What to expect
 
@@ -158,9 +179,9 @@ These results come from our own testing on deliberately vulnerable applications.
 | `ValidationException` that says the document violates the OCSF schema | A required field is missing or malformed. The response lists each field that failed. |
 | `unsupported finding class_uid` | Use class `2002` or `2007`. |
 | The finding stays `SUBMITTED` with a message about waiting for a successful build | The environment has no successful build that contains the file. Run a scan, and check the path. |
-| `DISCARDED` with `SOURCE_REPO_NOT_FOUND` | The finding's repository is not in the environment. Check the path prefix. |
-| `DISCARDED` because the file was not in the latest build | The file is excluded or does not exist in the scanned source. See [source eligibility](setup.md#2-check-source-eligibility). |
-| `DISCARDED` because it does not describe a vulnerability at that location | Continuum read the code and did not find the weakness. Review the finding in your tool. |
-| `DISCARDED` for text aimed at the reviewer | Do not put verdicts such as "confirmed" or "verified" in the description. Describe only the weakness. |
+| **Not actionable** with the reason `SOURCE_REPO_NOT_FOUND` (status `DISCARDED`) | The finding's repository is not in the environment. Check the path prefix. |
+| **Not actionable** because the file was not in the latest build | The file is excluded or does not exist in the scanned source. See [source eligibility](setup.md#2-check-source-eligibility). |
+| **Not actionable** because it does not describe a vulnerability at that location | Continuum read the code and did not find the weakness. Review the finding in your tool. |
+| **Not actionable** for text aimed at the reviewer | Do not put verdicts such as "confirmed" or "verified" in the description. Describe only the weakness. |
 
 Continue to the [quick reference](quick-reference.md).
