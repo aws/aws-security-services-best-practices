@@ -221,7 +221,7 @@ You can't convert a Classic policy into a Next Generation policy, or the reverse
 
 Embedded rules use their engine's rule capacity on demand, and you don't set a capacity up front. A referenced rule group's capacity is fixed when you create it, so leave room to grow. A policy holds up to 30,000 firewall rules and 50,000 IPS rules, a fixed limit. See [Network Firewall quotas](https://docs.aws.amazon.com/network-firewall/latest/developerguide/quotas.html).
 
-Add AWS managed, AWS Marketplace partner, and your own threat detection rule groups to the policy's IPS section. Container association references work in IPS rule groups but not in firewall rule groups. See [Container associations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/container-associations.html).
+Add AWS managed, AWS Marketplace partner, and your own threat detection rule groups to the policy's IPS section. Container association references work in IPS rule groups but not in firewall rule groups. See [Container associations](../../customer-managed-rules/docs/index.md#container-associations).
 
 ## Route 53 Resolved IP Validation
 

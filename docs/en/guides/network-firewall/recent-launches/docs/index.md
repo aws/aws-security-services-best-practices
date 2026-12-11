@@ -7,6 +7,7 @@ This page lists AWS Network Firewall launches since this guide was published, an
 | [NAT/Proxy firewall](#natproxy-firewall) (Network Firewall proxy with native NAT gateway integration) | November 19, 2026 | Updated December 2026 | [Deployment architecture](../../deployment-architecture/docs/index.md#natproxy-firewall), [Cost considerations](../../cost-considerations/docs/index.md#natproxy-firewall) |
 | [Next Generation firewall policy](#next-generation-firewall-policy) | November 10, 2026 | Updated December 2026 | [Firewall policy configuration](../../firewall-policy-configuration/docs/index.md#next-generation-policies) |
 | [Context-aware rules](#context-aware-rules) | November 16, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#context-aware-rules), [Deployment architecture](../../deployment-architecture/docs/index.md#centralizing-with-transit-gateway-native-attachment) |
+| [Container association wildcard filters](#container-association-wildcard-filters) | October 8, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#container-associations) |
 | [Route 53 Resolved IP Validation](#route-53-resolved-ip-validation) | October 21, 2026 | Updated October 30, 2026 | [Pull request](https://github.com/aws/aws-security-services-best-practices/pulls?q=is%3Apr+%22Route+53+Resolved+IP+Validation+launch+updates%22) |
 
 ## NAT/Proxy firewall
@@ -62,6 +63,21 @@ Network Firewall now offers a second kind of firewall policy. A [Next Generation
 
 * **Customer managed rules:** new section on where context-aware rules work, using context in allow rules under a default drop, destination context and the handshake, security group limits, the context store sync state, and infrastructure as code. See [Context-aware rules](../../customer-managed-rules/docs/index.md#context-aware-rules).
 * **Deployment architecture:** [Centralizing with Transit Gateway native attachment](../../deployment-architecture/docs/index.md#centralizing-with-transit-gateway-native-attachment) notes that context-aware rules need this deployment model.
+
+## Container association wildcard filters
+
+[Container associations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/container-associations.html) (launched June 30, 2026, before this guide was published) keep the IP addresses of running Amazon ECS tasks and Amazon EKS pods as a dynamic IP set that your rules reference. Since October 8, 2026, attribute filter values can contain wildcards, such as `payments-*`, so one association can cover related workloads.
+
+**Links:**
+
+* [What's New post: wildcard filters](https://aws.amazon.com/about-aws/whats-new/2026/10/aws-network-firewall-container-attributes-wildcard/) (October 8, 2026)
+* [What's New post: container associations](https://aws.amazon.com/about-aws/whats-new/2026/06/aws-network-firewall-container-attributes-referencing/) (June 30, 2026)
+* [Secure Amazon container workloads using container attribute-based rules in AWS Network Firewall](https://aws.amazon.com/blogs/security/secure-amazon-container-workloads-using-container-attribute-based-rules-in-aws-network-firewall/) (launch blog)
+
+**How this changed the guide:**
+
+* **Customer managed rules:** new section on when to use container associations, the requirements that make a rule silently not match, Next Generation support, and wildcard filters. The IP set reference section now also says a rule group cannot mix the two types. See [Container associations](../../customer-managed-rules/docs/index.md#container-associations).
+* **Introduction:** the Key capabilities row links to the new section.
 
 ## Route 53 Resolved IP Validation
 

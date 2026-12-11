@@ -298,9 +298,29 @@ Limits:
 * Maximum of 1,000 entries per prefix list
 * With 20 rule groups x 5 references x 1,000 entries = up to 100,000 CIDRs supported
 
-The [container attribute association](https://docs.aws.amazon.com/network-firewall/latest/developerguide/container-associations.html) feature also uses IP sets to dynamically reference container workload IPs, but the 5 IP set reference limit per rule group does not apply to container association IP sets. This means you can use IP set references for your manually managed prefix lists without worrying about conflicting with container attribute associations.
+[Container associations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/container-associations.html) also act as IP set references, but a rule group can't mix the two types. Each rule group references either regular IP sets and prefix lists (up to 5) or container associations (up to 30). Keep your manually managed prefix lists and your container associations in separate rule groups. See [Container associations](#container-associations).
 
 For configuration details, see [IP set references in rule groups](https://docs.aws.amazon.com/network-firewall/latest/developerguide/rule-groups-ip-set-references.html).
+
+## Container associations
+
+!!! note "New: October 8, 2026"
+    This section covers [container associations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/container-associations.html), including wildcard attribute filters, which launched on October 8, 2026. See [Recent launches](../../recent-launches/docs/index.md#container-association-wildcard-filters).
+
+A container association collects the IP addresses of running Amazon ECS tasks and Amazon EKS pods from container lifecycle events and keeps them as a dynamic IP set that your rules reference. It has no role in the cluster's data path. Use it when workloads share a VPC, subnet, and security group, so that only the workloads that need a destination can reach it. Choose the workloads with attribute filters: namespace, cluster name, and Kubernetes labels for Amazon EKS, and cluster name and container instance attributes for Amazon ECS. Container associations are available at no additional cost.
+
+When one of these requirements isn't met, the rule doesn't match the workload's traffic:
+
+* **Amazon EKS:** disable source NAT (SNAT) on the VPC CNI, so the firewall sees the pod's IP address instead of the node's.
+* **Amazon ECS:** tasks must use `awsvpc` network mode. Fargate tasks have no container instance attributes, so to track them, create the association without attribute filters.
+* **Rule groups:** a rule group references either container associations or regular IP sets and prefix lists, never both. See [IP set references](#ip-set-references).
+* **Next Generation policies:** reference container associations from IPS rule groups. Firewall rule groups don't support them.
+* **Account and Region:** an association tracks clusters in its own account and Region only.
+
+!!! tip "Best practice"
+    A wildcard value such as `payments-*` matches every workload whose attribute value matches, including workloads you add later. Attribute keys must match exactly.
+
+Don't modify the Amazon EventBridge rules that Network Firewall manages for Amazon ECS (`NetworkFirewallManagedRule-*`), and remove rule group references before you delete an association. On a transit gateway-attached firewall, combine container associations for pods and tasks with [context-aware rules](#context-aware-rules) for whole VPCs, subnets, and security groups, each in its own rule group. For the per-workload egress pattern, see [Scope egress rules to container workloads](https://aws.github.io/aws-networking-best-practices/security/outbound/#scope-egress-rules-to-container-workloads) in the AWS Networking Best Practices guide.
 
 ## Context-aware rules
 

@@ -61,6 +61,7 @@ If you prefer to deploy the workshop into your own environment, the open-source 
 * [Introducing Route 53 Resolved IP Validation for AWS Network Firewall](https://aws.amazon.com/blogs/security/introducing-route-53-resolved-ip-validation-for-aws-network-firewall/) - Launch blog: allowing SFTP by domain name, and preventing SNI spoofing without TLS inspection.
 * [Introducing AWS Network Firewall Next Generation policy](https://aws.amazon.com/blogs/security/introducing-aws-network-firewall-next-generation-policy/) - Launch blog: the firewall and IPS engines, hooks and action scopes, and rolling out in monitor mode.
 * [Introducing context-aware rules for AWS Network Firewall](https://aws.amazon.com/blogs/security/introducing-context-aware-rules-for-aws-network-firewall/) - Launch blog: matching on VPCs, subnets, security groups, and transit gateway attachments, and setting up the context store.
+* [Secure Amazon container workloads using container attribute-based rules in AWS Network Firewall](https://aws.amazon.com/blogs/security/secure-amazon-container-workloads-using-container-attribute-based-rules-in-aws-network-firewall/) - Container associations for Amazon ECS and Amazon EKS workloads.
 * [Use AWS Network Firewall to filter outbound HTTPS traffic from applications hosted on Amazon EKS and collect hostnames provided by SNI](https://aws.amazon.com/blogs/security/use-aws-network-firewall-to-filter-outbound-https-traffic-from-applications-hosted-on-amazon-eks/) - EKS-specific egress filtering patterns.
 
 ### TLS inspection
@@ -102,6 +103,7 @@ If you prefer to deploy the workshop into your own environment, the open-source 
 * [AWS Network Firewall firewall policy versions](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html) - Classic and Next Generation policies compared.
 * [Next Generation policies in AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policies-v2.html) - The firewall engine, the IPS engine, policy mode, and embedded rules.
 * [Context-aware rules in AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules.html) - Rules that match the VPC, subnet, security group, or Transit Gateway attachment of a flow.
+* [Container associations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/container-associations.html) - Dynamic IP sets for Amazon ECS tasks and Amazon EKS pods, requirements, and quotas.
 
 ## Related guides
 
