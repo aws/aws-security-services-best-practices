@@ -10,11 +10,11 @@ AUTHORING NOTES (applies to every NSM page)
 
 ## Introduction
 
-Welcome to the AWS Network Security Manager (NSM) Best Practices Guide. The purpose of this guide is to provide prescriptive guidance for using NSM to centrally manage AWS WAF and AWS Shield Advanced network security controls across your AWS accounts and resources. Publishing this guidance via GitHub will allow for quick iterations to enable timely recommendations that include service enhancements, as well as feedback from the user community.
+Welcome to the AWS Network Security Manager (NSM) Best Practices Guide. The purpose of this guide is to provide prescriptive guidance for using NSM to centrally manage AWS WAF, AWS Shield Advanced, and AWS Network Firewall network security controls across your AWS accounts and resources. Publishing this guidance via GitHub will allow for quick iterations to enable timely recommendations that include service enhancements, as well as feedback from the user community.
 
 ## What is AWS Network Security Manager?
 
-NSM gives every team that contributes to network security one shared place to manage those controls. NSM manages AWS WAF and AWS Shield Advanced today, and support for AWS Network Firewall is coming soon.
+NSM gives every team that contributes to network security one shared place to manage those controls. NSM manages AWS WAF and AWS Shield Advanced. For AWS Network Firewall, NSM deploys and manages [automated internet firewall mode](./firewall-types/network-firewall/automated-internet-firewall/docs/index.md), which is in preview.
 
 You define which traffic inspection and firewall configurations apply where, and in what order of precedence, through five NSM resources. The same model applies to each firewall type that NSM manages:
 

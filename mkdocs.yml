@@ -108,6 +108,7 @@ nav:
           - AWS Shield Advanced: guides/network-security-manager/firewall-types/shield-advanced/docs/index.md
           - AWS Network Firewall:
               - Overview: guides/network-security-manager/firewall-types/network-firewall/docs/index.md
+              - Automated Internet Firewall Mode (Preview): guides/network-security-manager/firewall-types/network-firewall/automated-internet-firewall/docs/index.md
               - Recommended Design: guides/network-security-manager/firewall-types/network-firewall/recommended-design/docs/index.md
               - Rule Examples: guides/network-security-manager/firewall-types/network-firewall/rule-examples/docs/index.md
       - Troubleshooting Synchronization: guides/network-security-manager/troubleshooting-synchronization/docs/index.md

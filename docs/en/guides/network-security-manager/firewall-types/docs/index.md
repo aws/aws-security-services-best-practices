@@ -10,9 +10,9 @@ AUTHORING NOTES (applies to every NSM page)
 
 ## Overview
 
-NSM manages AWS WAF and AWS Shield Advanced today, and support for AWS Network Firewall is coming soon. The same model of NSM rules, NSM policies, NSM scopes, and NSM deployments applies to each firewall type that NSM manages.
+NSM manages AWS WAF and AWS Shield Advanced, and AWS Network Firewall in [automated internet firewall mode](../network-firewall/automated-internet-firewall/docs/index.md) (preview). The same model of NSM rules, NSM policies, NSM scopes, and NSM deployments applies to each firewall type that NSM manages.
 
-Each firewall type has its own recommended NSM policies, and NSM tracks priority separately for each firewall type.
+Each firewall type has its own recommended NSM policies, and NSM tracks priority separately for each firewall type. Firewall types also differ in how NSM combines NSM policies: AWS WAF and AWS Shield Advanced combine every NSM policy that covers a resource, and automated internet firewall mode applies only the highest-priority NSM policy.
 
 ## Firewall types
 

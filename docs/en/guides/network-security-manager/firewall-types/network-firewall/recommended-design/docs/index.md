@@ -10,6 +10,6 @@ AUTHORING NOTES (applies to every NSM page)
 
 ## Overview
 
-NSM support for AWS Network Firewall is coming soon.
+For automated internet firewall mode (preview), see [Recommended design](../../automated-internet-firewall/docs/index.md#recommended-design). Because NSM policies in that mode don't merge, each NSM policy is a complete configuration, not a layer.
 
 <!-- TODO -->

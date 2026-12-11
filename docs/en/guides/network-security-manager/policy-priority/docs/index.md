@@ -16,11 +16,14 @@ Each NSM policy has a priority, where a lower number means a higher priority. Pr
 
 The AWS resources that your firewalls protect are often in the scope of more than one NSM policy. For each protected AWS resource, NSM combines the NSM rules from every NSM policy whose scope includes that resource into one firewall configuration, and priority decides the result in two ways:
 
-* **Order of NSM traffic inspection rules** – NSM combines the NSM traffic inspection rules from each NSM policy into the firewall's rule order by NSM policy priority. The firewall evaluates the NSM traffic inspection rules from an NSM policy with a lower number before the NSM traffic inspection rules from an NSM policy with a higher number. For example, the firewall evaluates the NSM traffic inspection rules from an NSM policy at priority 10 before those from an NSM policy at priority 20. This works the same way for every firewall type that NSM manages.
+* **Order of NSM traffic inspection rules** – NSM combines the NSM traffic inspection rules from each NSM policy into the firewall's rule order by NSM policy priority. The firewall evaluates the NSM traffic inspection rules from an NSM policy with a lower number before the NSM traffic inspection rules from an NSM policy with a higher number. For example, the firewall evaluates the NSM traffic inspection rules from an NSM policy at priority 10 before those from an NSM policy at priority 20. This works the same way for every firewall type that combines NSM policies.
 * **Conflicts between NSM firewall configuration rules** – When two NSM policies set the same firewall property, such as logging, the NSM policy with the lower number wins. For example, if an NSM policy at priority 10 and an NSM policy at priority 20 both set logging, the firewall uses the logging configuration from the NSM policy at priority 10. This lets a central team set a property at a low number that no NSM policy with a higher number can override.
 
 
 NSM tracks priority separately for each firewall type. NSM policies for different firewall types never compete on priority, so each firewall type has its own recommended order.
+
+!!! warning "Automated internet firewall mode doesn't combine NSM policies"
+    The combining described in this section applies to AWS WAF and AWS Shield Advanced. For AWS Network Firewall in automated internet firewall mode (preview), NSM applies only the NSM policy with the lowest priority number that covers a VPC, and that NSM policy replaces the others in full. See [NSM policies don't merge in this mode](../../firewall-types/network-firewall/automated-internet-firewall/docs/index.md#nsm-policies-dont-merge-in-this-mode).
 
 !!! info "AWS WAF rule sections"
     For AWS WAF, priority orders NSM rules within the pre-process or post-process rule groups of each web ACL, not across them. For how the sections and priority work together, see [Rule sections and NSM policy priority](../../firewall-types/aws-waf/docs/index.md#rule-sections-and-nsm-policy-priority).

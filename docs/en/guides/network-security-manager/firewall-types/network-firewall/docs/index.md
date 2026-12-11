@@ -10,12 +10,15 @@ AUTHORING NOTES (applies to every NSM page)
 
 ## Overview
 
-Support for AWS Network Firewall in NSM is coming soon.
+NSM deploys and manages AWS Network Firewall in [automated internet firewall mode](../automated-internet-firewall/docs/index.md), which is in preview. In this mode, Network Firewall is integrated with the internet gateway of each VPC in scope, and only NSM can create or change the firewall. NSM tracks this mode as its own firewall type (`IGW_FIREWALL`), and its NSM policies don't merge: the highest-priority NSM policy for a VPC applies in full.
+
+For Network Firewall deployments that you manage directly, such as transit gateway-attached and distributed firewalls, see the [AWS Network Firewall Best Practices](../../../../network-firewall/index.md) guide.
 
 <!-- TODO -->
 
 ## AWS Network Firewall sections
 
+* [Automated internet firewall mode](../automated-internet-firewall/docs/index.md) (preview)
 * [Recommended Design](../recommended-design/docs/index.md)
 * [Rule Examples](../rule-examples/docs/index.md)
 
