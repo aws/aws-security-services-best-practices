@@ -302,6 +302,28 @@ The [container attribute association](https://docs.aws.amazon.com/network-firewa
 
 For configuration details, see [IP set references in rule groups](https://docs.aws.amazon.com/network-firewall/latest/developerguide/rule-groups-ip-set-references.html).
 
+## Context-aware rules
+
+!!! note "New: November 16, 2026"
+    This section covers [context-aware rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules.html), which launched on November 16, 2026. See [Recent launches](../../recent-launches/docs/index.md#context-aware-rules).
+
+A context-aware rule matches traffic by the AWS resource that sends or receives it instead of by IP address: a VPC, subnet, Amazon VPC security group, or transit gateway attachment (IDs that start with `vpc-`, `subnet-`, `sg-`, or `tgw-attach-`). You group resource IDs into context sets and reference them in a rule's source or destination, so the rule follows the workload as its addresses change. Context-aware rules work in both the firewall and IPS rule groups of a Next Generation policy, and in the stateful rule groups of a Classic policy. They're available at no additional charge.
+
+They work only on a [transit gateway-attached firewall](../../deployment-architecture/docs/index.md#centralizing-with-transit-gateway-native-attachment) with a context store associated with the transit gateway. Firewalls deployed with VPC endpoints, including a [NAT/Proxy firewall](../../deployment-architecture/docs/index.md#natproxy-firewall), can't use them; keep IP-based rules there.
+
+!!! note "Context rules fail closed"
+    When context can't be resolved, context rules match nothing. An allow rule that names the context then fails closed under a default drop and never widens what your policy permits, while a drop rule that names the same context stops blocking.
+
+Keep these points in mind:
+
+* **Destination context needs TCP and a separate handshake rule.** The firewall learns destination context from return traffic, so a rule with a context ID in the destination must use TCP or a TCP-based application protocol and never matches the handshake packets. Under a default drop, add another rule that allows the handshake. For internet egress through a NAT gateway, destination context is the egress VPC, not the internet host. See [Destination context](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules-destination.html).
+* **Security groups.** Traffic carries up to 5 security groups for each network interface. For interfaces with more, match on the VPC, subnet, or attachment instead.
+* **Watch the context store sync state, not the rule group status.** With `SYNC_FAILED` or `UNRESOLVED`, no context rule matches; with `PARTIALLY_RESOLVED`, rules that name the unresolved resources don't. Network Firewall reads the store through the `NetworkFirewallContextStoreReadOnly` role, which must exist in the account that owns the context store. See [Troubleshooting context-aware rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/troubleshooting-context-aware-rules.html).
+* **Infrastructure as code.** An update to the rule group that omits the rule variables removes your context sets. Include them in every update.
+* **Start from the flow logs.** Flow logs record each flow's context even when no rule matches. Use them to see which resources talk to each other, write rules with `alert` first, then change the action. In a Next Generation firewall rule, `alert` can't be the primary action, so use an accept action with the `alert` keyword.
+
+For setup and syntax, see [Getting started with context-aware rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules-getting-started.html) and [Writing context-aware rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules-writing.html). For segmentation and egress patterns that use resource context, see [Perimeter controls](https://aws.github.io/aws-networking-best-practices/security/perimeter-inbound/) and [Outbound controls](https://aws.github.io/aws-networking-best-practices/security/outbound/) in the AWS Networking Best Practices guide.
+
 ## Writing rules with Suricata Rule Generator
 
 Writing custom Suricata rules correctly requires attention to many details: proper `flow:` keyword placement, unique SIDs, valid protocol/action combinations, consistent formatting, and revision tracking. The [Suricata Rule Generator for AWS Network Firewall](https://github.com/aws-samples/sample-suricata-generator) is an open-source GUI application designed to handle these concerns automatically, so you can focus on *what* to filter rather than getting the syntax right.

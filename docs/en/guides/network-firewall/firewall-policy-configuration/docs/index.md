@@ -5,8 +5,8 @@
 
 The [firewall policy](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policies.html) is the central resource that defines how AWS Network Firewall evaluates and handles traffic, controlling rule ordering, default behavior for unmatched traffic, network variables used in rules, and how the firewall handles edge cases like mid-stream connections and idle timeouts. Getting these settings right before writing rules prevents difficult-to-debug behavior later.
 
-!!! note "Next Generation policies (new November 10, 2026)"
-    This page covers Classic Network Firewall policies. Network Firewall also offers [Next Generation policies](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policies-v2.html), which use a firewall engine (drop by default) and an IPS engine (pass by default) and don't use stateless rule groups. AWS recommends a Next Generation policy for new firewalls; Classic policies remain fully supported. To compare the two, see [AWS Network Firewall firewall policy versions](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html). This guide will cover Next Generation policies in a later update.
+!!! note "Classic and Next Generation policies"
+    Network Firewall has two policy types. Most of this page (rule ordering, default actions, the stateless engine, and stream exception options) describes **Classic** Network Firewall policies. For new firewalls, AWS recommends a [Next Generation policy](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policies-v2.html); see [Next Generation policies](#next-generation-policies) for how the guidance on this page maps to it. Classic policies remain fully supported.
 
 ## Rule ordering: always use Strict
 
@@ -16,7 +16,7 @@ Network Firewall offers two options for how the Suricata engine processes statef
 * **[Action Order](https://docs.aws.amazon.com/network-firewall/latest/developerguide/suricata-rule-evaluation-order.html#suricata-default-rule-evaluation-order)** - Suricata's default rule processing mode, which groups rules by action (pass, drop, reject, alert). This mode reorders your rules by action type regardless of how you ordered them, which means you cannot control precedence between rules of different action types.
 
 !!! tip "Best practice"
-    Always use Strict rule ordering. Action Order should not be used for firewall deployments. In Action Order mode, Suricata reorders your rules by action type (pass rules first, then drop, then reject, then alert), which means a pass rule will always take precedence over a drop rule regardless of where you placed them. Strict ordering gives you deterministic, priority-based evaluation where the first matching rule wins, which is what you need for a firewall.
+    In a Classic policy, always use Strict rule ordering. Action Order should not be used for firewall deployments. In Action Order mode, Suricata reorders your rules by action type (pass rules first, then drop, then reject, then alert), which means a pass rule will always take precedence over a drop rule regardless of where you placed them. Strict ordering gives you deterministic, priority-based evaluation where the first matching rule wins, which is what you need for a firewall.
 
 ## Default actions
 
@@ -182,6 +182,47 @@ For reference, other AWS services have their own idle timeouts that may interact
 * [Network Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-idle-timeout.html) (configurable)
 * [EC2 connection tracking](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html#connection-tracking-timeouts) (configurable per ENI)
 
+## Next Generation policies
+
+!!! note "New: November 10, 2026"
+    This section covers [Next Generation policies](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policies-v2.html), which launched on November 10, 2026. See [Recent launches](../../recent-launches/docs/index.md#next-generation-firewall-policy).
+
+A Next Generation policy filters traffic with two engines. The **firewall engine** controls access: it is drop by default, evaluates rules in the order you set regardless of action, and evaluates each rule at a connection-state hook, such as the TCP handshake or the TLS client hello. The **IPS engine** detects threats: it is pass by default and evaluates rules in action order. The policy doesn't use stateless rule groups, and firewall and IPS rules each have their own capacity. Next Generation policies are available at no additional charge.
+
+!!! tip "Best practice"
+    Use a Next Generation policy for new firewalls (AWS recommends it). Keep the firewall default action **Drop** and the stream exception setting **Reject** (the default and recommended setting), and validate in monitor mode before you enforce. Put access control (your allow list) in the firewall engine.
+
+How the guidance on this page maps to a Next Generation policy:
+
+| Classic guidance on this page | In a Next Generation policy |
+|---|---|
+| [Always use Strict rule ordering](#rule-ordering-always-use-strict) | The firewall engine always evaluates rules in the order you set, first match wins. The IPS engine always uses action order, and Strict isn't an option. Keep allow and deny decisions in the firewall engine, and use the IPS engine for detection. |
+| [Default actions](#default-actions) (application drop established and the paired alert) | Set the **firewall default action**. **Drop** applies from the first packet, so for TCP the firewall can drop the initial SYN; unlike drop established, it doesn't wait for a connection. A connection advances to the next hook only while your rules keep accepting it. |
+| [Do not use stateless rules](../../customer-managed-rules/docs/index.md#do-not-use-stateless-rules) | There are no stateless rule groups. All rules are stateful. |
+| [Stream exception policy](#stream-exception-policy) set to Reject | **Drop** and **Reject** are the only options. **Reject** is the default and recommended setting. |
+
+### Roll out in monitor mode, then enforce
+
+A Next Generation policy has a **Policy mode**. In **Monitor** mode, the engines evaluate traffic and write log records, but no traffic is dropped or rejected. Some checks still block in monitor mode, including TLS-layer resets, TLS inspection revocation checks set to drop or reject, and [Route 53 Resolved IP Validation](#route-53-resolved-ip-validation). See [Troubleshooting Next Generation policies](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-v2-troubleshooting.html).
+
+1. Create the policy in **Monitor** mode. If it uses Route 53 Resolved IP Validation, set that **Action** to **Alert** too.
+2. Watch the `FirewallDefaultActionApplied` metric and alert log records with `engine` set to `fw` to find legitimate traffic that no rule accepts. With a **Drop** or **Reject** firewall default action, default-action hits are logged without a separate alert rule.
+3. Add accept rules until the remaining default-action hits are traffic you mean to block.
+4. Switch **Policy mode** to **Enforce** during a maintenance window.
+
+!!! danger "Common misconfiguration"
+    In monitor mode the stream exception policy is Continue. When you switch to enforce mode, your Drop or Reject stream exception setting takes effect and can drop or reset mid-stream connections that the change affects, so plan the cutover.
+
+### Move a firewall from Classic to Next Generation
+
+You can't convert a Classic policy into a Next Generation policy, or the reverse; the type is fixed when you create the policy. To move a firewall, build a new Next Generation policy, validate it, and associate it with the firewall in a maintenance window. AWS hasn't published migration guidance for existing policies yet. Until it does, rebuild your rules in the new engines rather than copying them: firewall engine rules need an explicit action scope, `pass` and `alert` aren't primary actions, and the `config` action isn't supported. See [Firewall engine limitations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nwfw-v2-firewall-engine-limitations.html).
+
+### Plan rule capacity
+
+Embedded rules use their engine's rule capacity on demand, and you don't set a capacity up front. A referenced rule group's capacity is fixed when you create it, so leave room to grow. A policy holds up to 30,000 firewall rules and 50,000 IPS rules, a fixed limit. See [Network Firewall quotas](https://docs.aws.amazon.com/network-firewall/latest/developerguide/quotas.html).
+
+Add AWS managed, AWS Marketplace partner, and your own threat detection rule groups to the policy's IPS section. Container association references work in IPS rule groups but not in firewall rule groups. See [Container associations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/container-associations.html).
+
 ## Route 53 Resolved IP Validation
 
 !!! note "New: October 21, 2026"
@@ -223,6 +264,7 @@ A transit gateway-attached firewall has no VPC of its own, so if you leave **Sou
 ### Use it with other Network Firewall features
 
 * **NAT/Proxy firewall.** The proxy sends its own DNS queries to Route 53 Resolver. Add `169.254.169.253` to **Bypass destination validation IP ranges** so those queries aren't blocked by the policy check. See [Troubleshooting a NAT/Proxy firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/troubleshooting-nfw-proxy.html) and [NAT/Proxy firewall](../../deployment-architecture/docs/index.md#natproxy-firewall).
+* **Next Generation policy.** The setting is part of the [Next Generation policy settings](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-v2-settings.html). It applies its configured **Action** even while the policy is in monitor mode, so keep **Action** at **Alert** while you validate a new policy in monitor mode. See [Roll out in monitor mode, then enforce](#roll-out-in-monitor-mode-then-enforce).
 
 ### Configure it with infrastructure as code (IaC)
 
