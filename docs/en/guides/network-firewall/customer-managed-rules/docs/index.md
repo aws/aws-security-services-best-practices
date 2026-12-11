@@ -259,6 +259,8 @@ Add the keyword to the rule even when the policy setting is on. The policy setti
 
 The check confirms only that the address was returned for an allowed name. On content delivery networks and shared hosting, many names resolve to the same address, so a client can reach any site that shares that address.
 
+On a [NAT/Proxy firewall](../../deployment-architecture/docs/index.md#natproxy-firewall), the firewall resolves the domain name in each `CONNECT` request through Route 53 Resolver in the VPC of its NAT gateway. To prevent spoofing inside the tunnel, keep the `aws_route_53_resolved_domain` keyword on the TLS SNI rule for each allowed domain, pair it with a DNS rule for the same domain under a default drop policy, or use TLS inspection. See [Write domain rules for both the DNS lookup and the tunnel](../../deployment-architecture/docs/index.md#write-domain-rules-for-both-the-dns-lookup-and-the-tunnel).
+
 Use [TLS inspection](../../tls-inspection/docs/index.md) (decryption) when you need more than that: content inspection, URL path filtering, control over which site a client reaches on a shared address, or protection for traffic whose DNS doesn't go through Route 53 Resolver. When TLS is decrypted, the firewall validates that the SNI matches the certificate presented by the server. Mismatches are blocked automatically.
 
 ## Log allowed traffic

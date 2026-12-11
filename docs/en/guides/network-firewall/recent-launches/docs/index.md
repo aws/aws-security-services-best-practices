@@ -4,9 +4,29 @@ This page lists AWS Network Firewall launches since this guide was published, an
 
 | Launch | Launched | Guide status | Guide update |
 |---|---|---|---|
+| [NAT/Proxy firewall](#natproxy-firewall) (Network Firewall proxy with native NAT gateway integration) | November 19, 2026 | Updated December 2026 | [Deployment architecture](../../deployment-architecture/docs/index.md#natproxy-firewall), [Cost considerations](../../cost-considerations/docs/index.md#natproxy-firewall) |
 | [Next Generation firewall policy](#next-generation-firewall-policy) | November 10, 2026 | Mentioned November 17, 2026; full guidance to follow | This page, [Firewall policy configuration](../../firewall-policy-configuration/docs/index.md) |
 | [Context-aware rules](#context-aware-rules) | November 2026 | Mentioned November 17, 2026; full guidance to follow | This page, [Deployment architecture](../../deployment-architecture/docs/index.md#centralizing-with-transit-gateway-native-attachment) |
 | [Route 53 Resolved IP Validation](#route-53-resolved-ip-validation) | October 21, 2026 | Updated October 30, 2026 | [Pull request](https://github.com/aws/aws-security-services-best-practices/pulls?q=is%3Apr+%22Route+53+Resolved+IP+Validation+launch+updates%22) |
+
+## NAT/Proxy firewall
+
+Network Firewall proxy is generally available, with native NAT gateway integration. You create a firewall as a NAT/Proxy firewall, and it works as an explicit proxy for HTTP and HTTPS and as a transparent firewall with network address translation, both governed by one firewall policy. The firewall creates its own NAT gateway in each Availability Zone it runs in, and other VPCs reach it through VPC endpoint associations. The capability is fixed when you create the firewall.
+
+**Links:**
+
+* [What's New post](https://aws.amazon.com/about-aws/whats-new/2026/11/network-firewall-proxy-nat-gateway/)
+* [AWS Network Firewall proxy and native NAT gateway integration](https://aws.amazon.com/blogs/networking-and-content-delivery/aws-network-firewall-proxy-and-native-nat-gateway-integration/) (launch blog)
+* [NAT/Proxy firewalls](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy.html) in the AWS Network Firewall Developer Guide
+
+**How this changed the guide:**
+
+* **Deployment architecture:** the preview section is replaced with GA guidance: routed or NAT/Proxy at creation, settings that are fixed at creation, Availability Zone coverage for clients, domain rules for both the DNS lookup and the tunnel, and what changes when the source address is translated. See [NAT/Proxy firewall](../../deployment-architecture/docs/index.md#natproxy-firewall).
+* **SNI spoofing:** TLS inspection is the strongest protection; for traffic you don't decrypt, Route 53 Resolved IP Validation with resolved-domain rules is the mitigation, including inside proxy tunnels. See [SNI manipulation](../../customer-managed-rules/docs/index.md#sni-manipulation).
+* **Route 53 Resolved IP Validation:** add the proxy's DNS address to the bypass ranges. See [Use it with other Network Firewall features](../../firewall-policy-configuration/docs/index.md#use-it-with-other-network-firewall-features).
+* **TLS inspection:** corrected the VPC endpoint association limit (only associations from other accounts are blocked) and added domain-scoped decryption on NAT/Proxy firewalls. See [Key considerations](../../tls-inspection/docs/index.md#key-considerations).
+* **Cost considerations:** pricing for the NAT/Proxy firewall and its NAT gateways. See [NAT/Proxy firewall](../../cost-considerations/docs/index.md#natproxy-firewall).
+* **Network Security Fundamentals:** the egress patterns and service table no longer describe the proxy as a preview. See [Egress patterns](../../../firewall-overview/egress-patterns/docs/index.md).
 
 ## Next Generation firewall policy
 

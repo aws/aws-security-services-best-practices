@@ -220,6 +220,10 @@ A pass rule, including a domain list allow rule, passes matching traffic without
 
 A transit gateway-attached firewall has no VPC of its own, so if you leave **Source IP ranges** out, the policy check covers only `10.0.0.0/16` ([policy setting](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation-policy-setting.html)). Spoke traffic outside that range isn't checked, and nothing warns you. List the CIDR ranges of every spoke VPC whose clients you want checked. The scope also decides which connections carry the client's Availability Zone into the lookup: the firewall validates connections from clients outside the scope against the resolutions recorded in the firewall endpoint's own zone. **Source IP ranges** and **Bypass destination validation IP ranges** apply only to the policy check. Resolved-domain rules evaluate every source and destination that they match.
 
+### Use it with other Network Firewall features
+
+* **NAT/Proxy firewall.** The proxy sends its own DNS queries to Route 53 Resolver. Add `169.254.169.253` to **Bypass destination validation IP ranges** so those queries aren't blocked by the policy check. See [Troubleshooting a NAT/Proxy firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/troubleshooting-nfw-proxy.html) and [NAT/Proxy firewall](../../deployment-architecture/docs/index.md#natproxy-firewall).
+
 ### Configure it with infrastructure as code (IaC)
 
 The setting is the `Route53ResolvedIPValidation` object in the firewall policy. `Action`, `DNSFirewallRuleGroupId`, and `DNSExpiryExceptionPolicy` are required, and the API has no defaults, so set each value explicitly. `SourceIPRanges` and `BypassDestinationValidationIPRanges` are optional, with up to 100 IPv4 or IPv6 addresses or CIDR ranges each. This example turns on the setting in alert mode for a centralized firewall with two spoke VPCs:

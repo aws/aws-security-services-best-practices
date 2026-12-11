@@ -24,6 +24,15 @@ Network Firewall pricing consists of:
 
 [Route 53 Resolved IP Validation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/route53-resolved-ip-validation.html) is available at [no additional charge](https://aws.amazon.com/about-aws/whats-new/2026/10/network-firewall-route-53-ip-validation/) in all commercial AWS Regions (not the AWS GovCloud (US) or China Regions) where both AWS Network Firewall and Amazon Route 53 Resolver DNS Firewall are available. The feature needs a DNS Firewall rule group, which can be empty. A rule group with no rules that you use only for resolved IP validation doesn't incur DNS Firewall charges. Standard DNS Firewall pricing applies after you add rules to the rule group. See [Resolved IP validation with Network Firewall](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-resolved-ip-validation.html) and [Amazon Route 53 pricing](https://aws.amazon.com/route53/pricing/).
 
+### NAT/Proxy firewall
+
+!!! note "New: November 19, 2026"
+    This section covers the [NAT/Proxy firewall](../../deployment-architecture/docs/index.md#natproxy-firewall), which became generally available on November 19, 2026. See [Recent launches](../../recent-launches/docs/index.md#natproxy-firewall).
+
+A NAT/Proxy firewall uses the standard Network Firewall pricing dimensions. From the [Network Firewall pricing](https://aws.amazon.com/network-firewall/pricing/) page: "You pay the standard hourly rate per region and Availability Zone for the firewall endpoint. You also pay the standard rate for Network Firewall traffic processing, and for optional features of Advanced Inspection endpoint and Advanced Threat Protection traffic processing." Other VPCs reach the firewall through VPC endpoint associations, which have "a separate, reduced hourly rate per region and Availability Zone".
+
+The NAT gateways that the firewall creates are covered by the same pricing page: "If you associate a NAT gateway with your firewall, you are not charged the standard NAT gateway hourly rate. You also are not charged NAT gateway data processing for traffic processed by both the NAT gateway and the firewall." The NAT gateway and firewall must be in the same Region.
+
 ## NAT gateway bundled discount
 
 !!! tip "Best practice"
@@ -71,7 +80,7 @@ Network Firewall's [native Transit Gateway support](https://aws.amazon.com/about
 For sharing a firewall across multiple VPCs without Transit Gateway, the [multi-endpoint support](https://aws.amazon.com/about-aws/whats-new/2025/05/aws-network-firewall-multiple-vpc-endpoints/) feature allows up to 50 secondary endpoints associated with a single primary firewall. Secondary endpoints have reduced hourly costs compared to creating separate firewalls.
 
 !!! note "TLS inspection limitation"
-    TLS inspection is not supported for firewalls with VPC endpoint associations (multi-endpoint feature).
+    TLS inspection works on VPC endpoint associations in the same account as the firewall, but a firewall can't combine a TLS inspection configuration with VPC endpoint associations from other accounts.
 
 ### Delete unused endpoints
 

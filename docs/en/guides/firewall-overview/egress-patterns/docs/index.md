@@ -88,24 +88,21 @@ For the full trade-off analysis, see [Comparing decentralized vs. centralized IP
 
 ---
 
-## AWS Network Firewall Proxy (preview)
+## AWS Network Firewall NAT/Proxy firewall
 
-!!! note "Preview"
-    AWS Network Firewall Proxy is currently in preview. Features and behavior may change before general availability.
+For organizations that need explicit forward-proxy semantics for outbound traffic, a Network Firewall [NAT/Proxy firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy.html) (generally available since November 19, 2026) provides a managed alternative to self-hosted Squid or proxy fleets. It is a capability that you choose when you create the firewall: the firewall works as an explicit HTTP and HTTPS proxy and as a transparent firewall, and it sends traffic out through NAT gateways that it creates in your account. The same firewall policy and rule groups govern both.
 
-For organizations that need explicit forward-proxy semantics for outbound traffic, [AWS Network Firewall Proxy](https://aws.amazon.com/blogs/networking-and-content-delivery/reintroducing-network-firewall-proxy-for-secure-egress-connectivity/) provides a managed alternative to self-hosted Squid or proxy fleets. The proxy is built directly into Network Firewall, meaning you use the same firewall policy, same rule groups, and same management plane for both transparent firewall inspection and explicit proxy use cases.
+Clients send proxy requests to the firewall's proxy hostname rather than relying on VPC route tables, and other VPCs reach the firewall through VPC endpoint associations. Because the NAT gateway replaces the source address, VPCs with overlapping CIDR ranges can share one egress point.
 
-In proxy mode, Network Firewall uses a "no-source-preservation" deployment where the firewall is attached to a NAT gateway. Clients configure their workloads to send traffic to the firewall's FQDN (provided after creation) rather than relying on VPC route tables. The firewall inspects and filters the traffic using your existing rules, then uses the attached NAT gateway to communicate with upstream destinations.
-
-Because it is the same firewall engine, all Network Firewall capabilities apply: stateful and stateless rules, AWS managed rule groups, TLS inspection, URL/domain category filtering, GeoIP filtering, container attribute-based rules, and logging.
-
-Use cases for the proxy mode:
+Use cases for a NAT/Proxy firewall:
 
 * Environments that already use explicit proxy configurations (corporate environments, containerized workloads with proxy environment variables)
-* Centralizing egress from networks with overlapping CIDRs (the no-source-preservation mode handles this natively)
-* When you want the same security policy to apply to both transparently inspected traffic and explicitly proxied traffic
+* Replacing a self-managed forward proxy fleet
+* Centralizing IPv4 egress from VPCs with overlapping CIDR ranges
 
-For detailed architecture patterns, see the [AWS Network Firewall Best Practices: Deployment Architecture](../../../network-firewall/deployment-architecture/docs/index.md#aws-network-firewall-proxy) section on the proxy.
+Use a routed firewall instead when destinations or rules need the client source IP address, or when the firewall must attach to a transit gateway.
+
+For design guidance, see [NAT/Proxy firewall](../../../network-firewall/deployment-architecture/docs/index.md#natproxy-firewall) in the AWS Network Firewall Best Practices guide and the [launch blog](https://aws.amazon.com/blogs/networking-and-content-delivery/aws-network-firewall-proxy-and-native-nat-gateway-integration/).
 
 ---
 

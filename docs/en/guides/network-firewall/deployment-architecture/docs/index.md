@@ -3,7 +3,7 @@
 !!! info "Prerequisites"
     This section assumes familiarity with [Prerequisites and fundamentals](../../prerequisites/docs/index.md). Review that topic first if you are new to AWS Network Firewall concepts.
 
-AWS Network Firewall supports centralized, distributed, and combined deployment models, with centralized inspection being the recommended starting point for multi-account environments because it minimizes endpoint costs and simplifies policy management. Choosing the right architecture impacts cost, scalability, blast radius, and operational complexity.
+AWS Network Firewall supports centralized, distributed, and combined deployment models, and two firewall capabilities that you choose at creation: a routed firewall and a [NAT/Proxy firewall](#natproxy-firewall). Centralized inspection is the recommended starting point for multi-account environments because it minimizes endpoint costs and simplifies policy management. Choosing the right architecture impacts cost, scalability, blast radius, and operational complexity.
 
 For sample CloudFormation and Terraform templates implementing these models, see the [aws-networkfirewall-cfn-templates](https://github.com/aws-samples/aws-networkfirewall-cfn-templates) and [aws-network-firewall-terraform](https://github.com/aws-samples/aws-network-firewall-terraform) repositories.
 
@@ -123,9 +123,11 @@ Multi-endpoint support is designed for **distributed egress** architectures wher
 * **Supported:** Spoke VPC > Firewall endpoint (secondary) > NAT gateway (spoke account) > internet gateway (spoke account)
 * **Not supported:** Spoke VPC > Firewall endpoint (secondary) > NAT gateway (hub account) > internet gateway (hub account)
 
+This constraint applies to a routed firewall. To share one egress point across VPCs, use a [NAT/Proxy firewall](#natproxy-firewall): traffic from its VPC endpoint associations leaves through the firewall's own NAT gateway in the same Availability Zone.
+
 **Key limitations:**
 
-* TLS inspection is not supported for firewalls with VPC endpoint associations
+* TLS inspection works on VPC endpoint associations in the same account as the firewall. A firewall can't have both a TLS inspection configuration and a VPC endpoint association in another account. See [VPC endpoint association considerations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-and-firewall-endpoints-considerations.html).
 * East-West inspection is limited to traffic within the same AZ
 * All endpoints (primary + secondary) share combined throughput capacity per AZ
 * Secondary endpoints can only be deployed in AZs where the primary firewall already has an endpoint
@@ -190,51 +192,68 @@ Route 53 Resolved IP Validation isn't available in every Availability Zone. Traf
 !!! danger "Common misconfiguration"
     Confirm that `DnsAzUnavailableFlows` is zero for the firewall before you add resolved-domain rules or switch to enforcement. If it isn't, keep **Action** at **Alert** for that firewall, or leave the affected clients out of **Source IP ranges**, until the traffic comes from a supported zone.
 
-## AWS Network Firewall Proxy
+## NAT/Proxy firewall
 
-!!! note "Preview"
-    AWS Network Firewall Proxy is currently in preview. Features and behavior may change before general availability.
+!!! note "New: November 19, 2026"
+    This section covers the [NAT/Proxy firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy.html) (Network Firewall proxy with native NAT gateway integration), which became generally available on November 19, 2026. See [Recent launches](../../recent-launches/docs/index.md#natproxy-firewall).
 
-[AWS Network Firewall Proxy](https://aws.amazon.com/blogs/networking-and-content-delivery/reintroducing-network-firewall-proxy-for-secure-egress-connectivity/) is an explicit proxy capability built directly into Network Firewall. Rather than transparently intercepting traffic via routing (the default deployment mode), Network Firewall Proxy requires clients to explicitly configure a proxy endpoint. The key difference from the initial preview is that the proxy is now a function of Network Firewall itself, not a separate product. This means you use the same firewall policy, same rule groups, and same management plane for both transparent firewall and explicit proxy use cases.
+When you create a firewall, you choose its capability: a **routed firewall** or a **NAT/Proxy firewall**. Every deployment model earlier on this page uses a routed firewall, where you send traffic to the firewall endpoint with route tables and the client's source IP address is preserved through inspection. A NAT/Proxy firewall adds two things to the same firewall: an explicit proxy for HTTP and HTTPS, and NAT gateways that the firewall creates in your account, one in each Availability Zone it runs in. One firewall policy governs both the proxied traffic and the routed traffic that passes through the firewall.
+
+![Routed firewall: the firewall endpoint is a route target](../../../../images/network-firewall/nfw-proxy-source-preservation.png)
+
+*Routed firewall: the firewall endpoint is a route target, and the source IP address is preserved.*
 
 ### How it works
 
-Network Firewall Proxy uses a new deployment mode called `no-source-preservation`. In this mode, the firewall is attached to a NAT gateway. Traffic flows from the client to the firewall endpoint, the firewall inspects and filters the traffic, then uses the attached NAT gateway's IP address to communicate with the upstream destination on the client's behalf.
+* **Proxied traffic.** Clients send HTTP and HTTPS proxy requests (HTTP `CONNECT`) to the firewall's proxy hostname. Clients need proxy settings, such as the `http_proxy` and `https_proxy` environment variables, and no route table changes. The default listener ports are 3128 for HTTP and 8443 for HTTPS ([NAT/Proxy firewall concepts](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy-concepts.html)). The proxy resolves the destination, the firewall inspects the request and the tunnel, and traffic leaves through the firewall's NAT gateway.
+* **Routed traffic.** Traffic that you route to the firewall endpoint without proxy settings is inspected the same way that a routed firewall inspects it. By default the firewall also translates it through its NAT gateway (**Enable NAT on non-proxy traffic**).
+* **Other VPCs.** Workload VPCs reach the firewall through [VPC endpoint associations](#distributed-with-multiple-vpc-endpoint-associations), not through a transit gateway attachment. Because the NAT gateway replaces the source address, VPCs with overlapping CIDR ranges can share one egress point and one set of egress IP addresses.
+* **Rules.** With a Classic policy, the stateful engine evaluates proxy traffic and stateless rules don't inspect it. With a [Next Generation policy](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policies-v2.html), the firewall engine and the IPS engine evaluate proxy traffic the same way as other traffic.
 
-![Network Firewall default source-preservation deployment mode](../../../../images/network-firewall/nfw-proxy-source-preservation.png)
-
-*Default Network Firewall deployment (source-preservation): firewall as route target*
-
-In `no-source-preservation` mode, clients configure their workloads to send traffic to the firewall's FQDN (provided after firewall creation). The hostname resolves to a local VPC endpoint, so no route table changes are required for proxied traffic. On Linux, this is typically done with environment variables:
+On Linux, proxy settings typically look like this:
 
 ```
-export https_proxy="https://<nfw_hostname>:<port>"
-export http_proxy="https://<nfw_hostname>:<port>"
+export https_proxy="https://<proxy_hostname>:8443"
+export http_proxy="https://<proxy_hostname>:8443"
 ```
 
-### What the proxy supports
+!!! tip "Best practice"
+    Use the `https://` scheme for both `http_proxy` and `https_proxy`, so the connection from the client to the proxy is always encrypted.
 
-Because the proxy is integrated directly into Network Firewall, it supports the full set of Network Firewall capabilities:
+### Choose routed or NAT/Proxy at creation
 
-* Stateful and stateless rules engine (all Suricata rules work as-is)
-* AWS managed rule groups (threat signatures, ATD, domain/IP reputation)
-* TLS inspection
-* URL and domain category filtering
-* Geographic IP filtering
-* Container attribute-based rules
-* Logging and monitoring (with additional proxy-specific fields like requested domain from CONNECT)
+You can't change the capability of an existing firewall, and several other settings are fixed when you create a NAT/Proxy firewall: the VPC, the NAT gateway connectivity type and IP addresses, the certificate and custom hostname, and **Enable NAT on non-proxy traffic**. You also can't associate an existing NAT gateway; the firewall creates its own. Decide these before you build. See [NAT/Proxy firewall considerations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy-considerations.html).
 
-### When to use Network Firewall Proxy
+| Choose | When |
+|---|---|
+| NAT/Proxy firewall | You're replacing a self-managed forward proxy fleet such as Squid, workloads already use proxy settings, you want filtering and NAT in one resource, or VPCs with overlapping CIDR ranges need one centralized IPv4 egress point. |
+| Routed firewall | The destination or your rules need the client's source IP address, you want to attach the firewall to a transit gateway (for example, for [context-aware rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules.html) or [Route 53 Resolved IP Validation](#route-53-resolved-ip-validation-and-deployment-models) in a centralized model), or you inspect East-West or ingress traffic. |
 
-* Environments that already use explicit proxy configurations (corporate environments, containerized workloads with proxy environment variables)
-* When you need to centralize egress from networks with overlapping CIDRs (the `no-source-preservation` mode handles this natively)
-* When you want the same security policy to apply to both transparently inspected traffic and explicitly proxied traffic without maintaining separate configurations
+!!! tip "Best practice"
+    Run a NAT/Proxy firewall in every Availability Zone that has clients, and keep a dedicated subnet for the firewall endpoint, separate from the NAT subnet. The proxy hostname resolves only to the firewall endpoint in the client's own Availability Zone, and there's no failover to another zone.
 
-### Architecture patterns
+### Write domain rules for both the DNS lookup and the tunnel
 
-The `no-source-preservation` firewall can protect proxied traffic from the local VPC, remote VPCs, or on-premises sources. As long as the workload has connectivity to the Network Firewall endpoint, it can use the proxy functionality. Traffic can only reach the firewall through an endpoint; routing traffic directly to the NAT gateway does not apply Network Firewall policies.
+The proxy resolves each destination on the client's behalf, and that DNS query passes through the firewall too. Under a default drop policy, allow each domain at two points:
 
-For detailed setup instructions and architecture patterns, see [Reintroducing Network Firewall Proxy for Secure Egress Connectivity](https://aws.amazon.com/blogs/networking-and-content-delivery/reintroducing-network-firewall-proxy-for-secure-egress-connectivity/) and the [Network Firewall Proxy documentation](https://docs.aws.amazon.com/network-firewall/latest/developerguide/network-firewall-proxy-developer-guide.html).
+* A DNS rule, so the proxy can resolve the domain and open the `CONNECT` tunnel.
+* A TLS SNI rule, so that a client can't open a tunnel to an allowed domain and then send a new TLS ClientHello with a different SNI inside it.
+
+!!! tip "Best practice"
+    Use a default drop policy with accept rules only for the domains you want to allow, and write each allowed domain as both a DNS rule and a TLS SNI rule. For the strongest protection against SNI spoofing inside the tunnel, use [TLS inspection](../../tls-inspection/docs/index.md): the firewall then checks the server certificate, so the SNI can't be spoofed. A NAT/Proxy firewall can scope decryption to selected domains, based on the host name in the `CONNECT` request.
+
+If you use [Route 53 Resolved IP Validation](../../firewall-policy-configuration/docs/index.md#route-53-resolved-ip-validation) on the same firewall, add `169.254.169.253` to **Bypass destination validation IP ranges**, so the proxy's own DNS queries can reach Route 53 Resolver. See [Troubleshooting the NAT/Proxy firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/troubleshooting-nfw-proxy.html).
+
+### What carries over from a routed firewall
+
+The proxy is part of Network Firewall, so the rest of this guide applies: Suricata rules, AWS managed rule groups, TLS inspection, domain and URL category filtering, container associations, and logging. Two differences to plan for:
+
+* **Source IP address.** Destinations see the NAT gateway's addresses. If a partner allow lists your egress addresses, give them the firewall's NAT gateway IP addresses (up to 8 for each NAT gateway). To write rules for the VPC that traffic came from, use the `aws_firewall_endpoint_vpc` keyword. See [Filtering by endpoint VPC](https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-endpoint-vpc.html).
+* **TLS inspection across accounts.** TLS inspection works with proxy traffic and across endpoints in the same account, but not with VPC endpoint associations in other accounts.
+
+Traffic reaches the firewall only through a firewall endpoint. Routing traffic directly to the firewall's NAT gateway doesn't apply your firewall policy.
+
+For architecture patterns and a walkthrough, see [AWS Network Firewall proxy and native NAT gateway integration](https://aws.amazon.com/blogs/networking-and-content-delivery/aws-network-firewall-proxy-and-native-nat-gateway-integration/) and [NAT/Proxy firewalls](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy.html) in the AWS Network Firewall Developer Guide. For where the NAT/Proxy firewall fits in a layered egress design, see [Outbound controls](https://aws.github.io/aws-networking-best-practices/security/outbound/) in the AWS Networking Best Practices guide.
 
 ## Managing across accounts with AWS Firewall Manager
 

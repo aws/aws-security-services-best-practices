@@ -20,7 +20,7 @@ TLS inspection is not needed when:
 
 * Domain filtering via TLS SNI is sufficient for your security requirements (the most common case)
 * Workloads use certificate pinning that would break with TLS interception
-* You are using the multi-endpoint feature (TLS inspection is not supported with VPC endpoint associations)
+* The firewall has VPC endpoint associations in other accounts (TLS inspection works on the firewall's primary endpoints and on VPC endpoint associations in the same account, but not with associations from another account)
 
 ## Inbound TLS inspection
 
@@ -112,7 +112,8 @@ Note that session holding is incompatible with the "Application drop established
 
 * TLS versions 1.1, 1.2, and 1.3 are supported
 * Network Firewall only supports a specific list of client cipher suites
-* TLS inspection is **not supported** for firewalls using the multi-endpoint (VPC endpoint associations) feature
+* TLS inspection works on the firewall's primary endpoints and on VPC endpoint associations in the same account. A firewall can't have both a TLS inspection configuration and a VPC endpoint association from another account ([limitations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-and-firewall-endpoints-considerations.html))
+* On a [NAT/Proxy firewall](../../deployment-architecture/docs/index.md#natproxy-firewall), TLS inspection works with proxy traffic and can be scoped to selected domains based on the host name in the HTTP `CONNECT` request. Domain-based scoping doesn't apply to routed traffic
 * TLS inspection has its own pricing tier (Advanced Inspection endpoint + traffic processing). See [Cost considerations](../../cost-considerations/docs/index.md) and [Network Firewall pricing](https://aws.amazon.com/network-firewall/pricing/)
 * Traffic in TLS inspection scope will have `"tls_inspected": true` in firewall log events
 
