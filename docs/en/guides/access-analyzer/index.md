@@ -209,6 +209,18 @@ External access analysis, policy validation, and policy generation have no addit
 * [IAM Policy Validator for Terraform](https://github.com/awslabs/terraform-iam-policy-validator)
 * [IAM Policy Validator for Terraform GitHub Action](https://github.com/aws-actions/terraform-aws-iam-policy-validator)
 
+### Blogs
+
+* [How to prioritize IAM Access Analyzer findings](https://aws.amazon.com/blogs/security/how-to-prioritize-iam-access-analyzer-findings/)
+* [How to automatically archive expected IAM Access Analyzer findings](https://aws.amazon.com/blogs/security/how-to-automatically-archive-expected-iam-access-analyzer-findings/)
+* [IAM Access Analyzer simplifies inspection of unused access in your organization](https://aws.amazon.com/blogs/security/iam-access-analyzer-simplifies-inspection-of-unused-access-in-your-organization/)
+* [Customize the scope of IAM Access Analyzer unused access analysis](https://aws.amazon.com/blogs/security/customize-the-scope-of-iam-access-analyzer-unused-access-analysis/)
+* [Monitoring and optimizing the cost of the unused access analyzer in IAM Access Analyzer](https://aws.amazon.com/blogs/security/monitoring-and-optimizing-the-cost-of-the-unused-access-analyzer-in-iam-access-analyzer/)
+* [Verify internal access to critical AWS resources with new IAM Access Analyzer capabilities](https://aws.amazon.com/blogs/aws/verify-internal-access-to-critical-aws-resources-with-new-iam-access-analyzer-capabilities/)
+* [Validate IAM policies in CloudFormation templates using IAM Access Analyzer](https://aws.amazon.com/blogs/security/validate-iam-policies-in-cloudformation-templates-using-iam-access-analyzer/)
+* [How to implement IAM policy checks with Visual Studio Code and IAM Access Analyzer](https://aws.amazon.com/blogs/security/how-to-implement-iam-policy-checks-with-visual-studio-code-and-iam-access-analyzer/)
+* [Use IAM Access Analyzer policy generation to grant fine-grained permissions for your AWS CloudFormation service roles](https://aws.amazon.com/blogs/security/use-iam-access-analyzer-policy-generation-to-grant-fine-grained-permissions-for-your-aws-cloudformation-service-roles/)
+
 ### Documentation
 
 * [IAM Access Analyzer user guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html)
