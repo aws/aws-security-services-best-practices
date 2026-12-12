@@ -1,0 +1,1046 @@
+
+<!doctype html>
+<html lang="ja" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="AWS">
+      
+      
+        <link rel="canonical" href="https://aws.github.io/aws-security-services-best-practices/ja/guides/access-analyzer/">
+      
+      
+      
+      
+        
+          <link rel="alternate" href="../../../guides/access-analyzer/" hreflang="en">
+        
+          <link rel="alternate" href="../../../ko/guides/access-analyzer/" hreflang="ko">
+        
+          <link rel="alternate" href="./" hreflang="ja">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>AWS IAM Access Analyzer - AWS Security Services Best Practices</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/expandable-table.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+
+<script>
+  (function(n,i,v,r,s,c,x,z){x=window.AwsRumClient={q:[],n:n,i:i,v:v,r:r,c:c};window[n]=function(c,p){x.q.push({c:c,p:p});};z=document.createElement('script');z.async=true;z.src=s;document.head.insertBefore(z,document.head.getElementsByTagName('script')[0]);})(
+    'cwr',
+    'de3746ff-7a70-4809-9b1e-3a49496628c6',
+    '1.0.0',
+    'us-east-1',
+    'https://client.rum.us-east-1.amazonaws.com/1.15.0/cwr.js',
+    {
+      sessionSampleRate: 1,
+      guestRoleArn: "arn:aws:iam::655298983051:role/RUM-Monitor-us-east-1-655298983051-6113407803071-Unauth",
+      identityPoolId: "us-east-1:1d4fcb9f-2a3b-478f-b13a-a7019ac15d61",
+      endpoint: "https://dataplane.rum.us-east-1.amazonaws.com",
+      telemetries: ["performance","errors","http"],
+      allowCookies: false,
+      enableXRay: false
+    }
+  );
+</script>
+
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#aws-iam-access-analyzer" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../../" title="AWS Security Services Best Practices" class="md-header__button md-logo" aria-label="AWS Security Services Best Practices" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AWS Security Services Best Practices
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              AWS IAM Access Analyzer
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="言語切り替え">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../guides/access-analyzer/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../ko/guides/access-analyzer/" hreflang="ko" class="md-select__link">
+              한국어
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="ja" class="md-select__link">
+              日本語
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/aws/aws-security-services-best-practices" title="リポジトリへ" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    aws/aws-security-services-best-practices
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="AWS Security Services Best Practices" class="md-nav__button md-logo" aria-label="AWS Security Services Best Practices" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    AWS Security Services Best Practices
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/aws/aws-security-services-best-practices" title="リポジトリへ" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    aws/aws-security-services-best-practices
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../network-firewall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS Network Firewall ベストプラクティス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dns-firewall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Amazon Route 53 Resolver DNS Firewall ベストプラクティス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-to-use-this-guide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How to use this guide
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-iam-access-analyzer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is IAM Access Analyzer?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#who-is-iam-access-analyzer-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who is IAM Access Analyzer for?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-are-the-benefits-of-iam-access-analyzer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What are the benefits of IAM Access Analyzer?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#getting-started" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Getting started
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Getting started">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#where-to-enable-iam-access-analyzer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where to enable IAM Access Analyzer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#region-considerations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Region considerations
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Implementation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Implementation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#external-access-analyzer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        External access analyzer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#unused-access-analyzer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unused access analyzer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#internal-access-analyzer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Internal access analyzer
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#policy-checks-and-policy-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Policy checks and policy generation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Policy checks and policy generation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#policy-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Policy validation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custom-policy-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Custom policy checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#policy-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Policy generation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#operationalizing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operationalizing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Operationalizing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#recommended-order-of-adoption" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recommended order of adoption
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reducing-finding-noise-with-archive-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reducing finding noise with archive rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prioritizing-unused-access-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prioritizing unused access findings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#routing-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Routing findings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost-considerations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cost considerations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resources
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Resources">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#workshops-and-learning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workshops and learning
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#blogs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blogs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="aws-iam-access-analyzer">AWS IAM Access Analyzer</h1>
+<h2 id="introduction">Introduction</h2>
+<p>Welcome to the AWS IAM Access Analyzer Best Practices Guide. The purpose of this guide is to provide prescriptive guidance for using IAM Access Analyzer to set, verify, and refine permissions on the path to least privilege. Publishing this guidance via GitHub will allow for quick iterations to enable timely recommendations that include service enhancements, as well as the feedback from the user community. This guide is designed to provide value whether you are enabling IAM Access Analyzer for the first time in a single account, or looking for ways to optimize an existing multi-account deployment.</p>
+<h2 id="how-to-use-this-guide">How to use this guide</h2>
+<p>This guide is geared towards security practitioners, cloud platform teams, and developers who are responsible for granting and reviewing access to AWS resources. The best practices are organized into categories for easier consumption. Each category includes a set of corresponding best practices that begin with a brief overview, followed by detailed steps for implementing the guidance. The topics do not need to be read in a particular order:</p>
+<ul>
+<li><a href="#what-is-iam-access-analyzer">What is IAM Access Analyzer</a></li>
+<li><a href="#who-is-iam-access-analyzer-for">Who is IAM Access Analyzer for</a></li>
+<li><a href="#what-are-the-benefits-of-iam-access-analyzer">What are the benefits of IAM Access Analyzer</a></li>
+<li><a href="#getting-started">Getting started</a><ul>
+<li><a href="#where-to-enable-iam-access-analyzer">Where to enable IAM Access Analyzer</a></li>
+<li><a href="#region-considerations">Region considerations</a></li>
+</ul>
+</li>
+<li><a href="#implementation">Implementation</a><ul>
+<li><a href="#external-access-analyzer">External access analyzer</a></li>
+<li><a href="#unused-access-analyzer">Unused access analyzer</a></li>
+<li><a href="#internal-access-analyzer">Internal access analyzer</a></li>
+</ul>
+</li>
+<li><a href="#policy-checks-and-policy-generation">Policy checks and policy generation</a><ul>
+<li><a href="#policy-validation">Policy validation</a></li>
+<li><a href="#custom-policy-checks">Custom policy checks</a></li>
+<li><a href="#policy-generation">Policy generation</a></li>
+</ul>
+</li>
+<li><a href="#operationalizing">Operationalizing</a><ul>
+<li><a href="#recommended-order-of-adoption">Recommended order of adoption</a></li>
+<li><a href="#reducing-finding-noise-with-archive-rules">Reducing finding noise with archive rules</a></li>
+<li><a href="#prioritizing-unused-access-findings">Prioritizing unused access findings</a></li>
+<li><a href="#routing-findings">Routing findings</a></li>
+</ul>
+</li>
+<li><a href="#cost-considerations">Cost considerations</a></li>
+<li><a href="#resources">Resources</a></li>
+</ul>
+<h2 id="what-is-iam-access-analyzer">What is IAM Access Analyzer?</h2>
+<p><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html">AWS IAM Access Analyzer</a> guides you toward least privilege by providing tools to set, verify, and refine permissions. It provides access analysis findings, policy checks, and policy generation. When you enable IAM Access Analyzer, you create an analyzer, which regularly checks your accounts or AWS organization for external access, internal access, and unused access.</p>
+<p>For its policy-based analysis (external access, internal access, and policy checks), IAM Access Analyzer uses automated reasoning, a form of mathematical logic. Instead of matching policies against patterns, it evaluates every possible access path a policy allows, which gives a higher level of assurance than rule-based review. Unused access findings are based on recorded access activity.</p>
+<p>IAM Access Analyzer capabilities map to three phases of the permissions lifecycle:</p>
+<ul>
+<li><strong>Set permissions</strong><ul>
+<li><a href="#policy-validation">Policy validation</a> checks a policy against IAM policy grammar and best practices while you author it. No additional charge.</li>
+<li><a href="#policy-generation">Policy generation</a> builds a policy from an IAM role's or user's actual activity in AWS CloudTrail. No additional charge.</li>
+</ul>
+</li>
+<li><strong>Verify access</strong><ul>
+<li><a href="#custom-policy-checks">Custom policy checks</a> verify, before deployment, that a policy meets your security standards. Paid.</li>
+<li><a href="#external-access-analyzer">External access analyzer</a> finds resources shared outside your zone of trust. No additional charge.</li>
+<li><a href="#internal-access-analyzer">Internal access analyzer</a> finds which principals inside your organization or account can access resources you choose. Paid.</li>
+</ul>
+</li>
+<li><strong>Refine permissions</strong><ul>
+<li><a href="#unused-access-analyzer">Unused access analyzer</a> finds unused roles, credentials, and permissions. Paid.</li>
+</ul>
+</li>
+</ul>
+<h2 id="who-is-iam-access-analyzer-for">Who is IAM Access Analyzer for?</h2>
+<p>Security teams, cloud platform teams, and developers who grant, review, or remove access to AWS resources.</p>
+<h2 id="what-are-the-benefits-of-iam-access-analyzer">What are the benefits of IAM Access Analyzer?</h2>
+<ul>
+<li><strong>Provable results.</strong> For policy-based analysis, automated reasoning evaluates all possible access paths, not a sample.</li>
+<li><strong>Coverage of the full lifecycle.</strong> The same service helps you write policies, check them before deployment, monitor them after deployment, and remove access that is no longer used.</li>
+<li><strong>Organization-wide view.</strong> An analyzer created in the management account or a delegated administrator account covers every member account.</li>
+<li><strong>Native integrations.</strong> Findings are sent to <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-securityhub-integration.html">AWS Security Hub CSPM</a> and <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-eventbridge.html">Amazon EventBridge</a>, so you can route them into existing workflows.</li>
+<li><strong>A free starting point.</strong> External access analysis, policy validation, and policy generation have no additional charge.</li>
+</ul>
+<h2 id="getting-started">Getting started</h2>
+<h3 id="where-to-enable-iam-access-analyzer">Where to enable IAM Access Analyzer</h3>
+<p>If you use AWS Organizations, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-settings.html">register a delegated administrator</a> for IAM Access Analyzer. The <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/security-tooling.html">AWS Security Reference Architecture</a> uses the Security Tooling account as the delegated administrator. Create organization-level analyzers there. This keeps day-to-day security work out of the management account and gives one place to review findings for all member accounts.</p>
+<p>The zone of trust determines what counts as a finding:</p>
+<ul>
+<li><strong>Organization as the zone of trust.</strong> An organization-level external access analyzer reports access from outside the organization. Use this as your default.</li>
+<li><strong>Account as the zone of trust.</strong> An account-level analyzer reports access from any other account, including accounts in the same organization. Use this for accounts that hold sensitive or regulated data and must stay isolated from the rest of the organization.</li>
+</ul>
+<p>IAM Access Analyzer uses a service-linked role named <code>AWSServiceRoleForAccessAnalyzer</code> to read resource policies. The service creates it for you when you create an analyzer. To delegate administration of IAM Access Analyzer, use the AWS managed policies <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html">IAMAccessAnalyzerFullAccess</a> for administrators and IAMAccessAnalyzerReadOnlyAccess for reviewers.</p>
+<h3 id="region-considerations">Region considerations</h3>
+<ul>
+<li><strong>External and internal access analyzers are Regional.</strong> You must create them in each Region where you want to monitor resources.</li>
+<li><strong>Unused access analyzers are not Regional.</strong> IAM roles and users are global, so findings do not change based on Region. Create one unused access analyzer per account or organization, not one per Region.</li>
+</ul>
+<h2 id="implementation">Implementation</h2>
+<h3 id="external-access-analyzer">External access analyzer</h3>
+<p>The external access analyzer reviews resource-based policies and reports resources that are shared with a principal outside your zone of trust, including public access. It analyzes <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-resources.html">supported resource types</a> such as Amazon S3 buckets, AWS KMS keys, IAM role trust policies, AWS Lambda functions, Amazon SQS queues, and AWS Secrets Manager secrets.</p>
+<p>Best practices:</p>
+<ul>
+<li><strong>Enable it everywhere, first.</strong> It has no additional charge and gives you the most important answer: what is shared outside your organization today.</li>
+<li><strong>Review public findings before cross-account findings.</strong> Public access carries the highest risk.</li>
+<li><strong>Keep a record of approved external accounts.</strong> Use it to build archive rules for expected sharing, such as a third-party monitoring vendor or a partner account, and review it on a schedule. Findings for approved access stay visible in the archive.</li>
+<li><strong>Preview access before you deploy.</strong> Use <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-access-preview.html">access previews</a> to see the findings a proposed resource policy would create before you apply it.</li>
+<li><strong>Pair findings with preventive controls.</strong> When a finding shows sharing that should never happen, add a service control policy (SCP) or resource control policy (RCP) to prevent it, instead of only fixing the one resource.</li>
+</ul>
+<h3 id="unused-access-analyzer">Unused access analyzer</h3>
+<p>The <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-findings.html">unused access analyzer</a> continuously monitors IAM roles and users and generates findings for:</p>
+<ul>
+<li>Unused roles, with no access activity in the tracking period.</li>
+<li>Unused IAM user access keys and passwords.</li>
+<li>Unused permissions: services and actions that an active role or user has not used.</li>
+</ul>
+<p>Best practices:</p>
+<ul>
+<li><strong>Choose the tracking period on purpose.</strong> You can <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-create-unused.html">set a tracking period</a> from 1 to 365 days. Only IAM entities that have existed for the entire tracking period are analyzed. A long period, such as 365 days, produces fewer findings, and each one is a strong candidate for removal. Shorter periods produce more findings. Start long, build your remediation process, then shorten the period.</li>
+<li><strong>Change the tracking period on the existing analyzer.</strong> You can update the tracking period of an existing unused access analyzer with <code>UpdateAnalyzer</code> instead of deleting and recreating it, which charges again. See <a href="https://aws.amazon.com/blogs/security/monitoring-and-optimizing-the-cost-of-the-unused-access-analyzer-in-iam-access-analyzer/">Monitoring and optimizing the cost of the unused access analyzer</a>.</li>
+<li><strong>Pilot remediation in one account.</strong> Filter the organization analyzer's findings by the <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-reference-filter-keys.html">Resource Owner Account</a> (<code>resourceOwnerAccount</code>) instead of creating a second analyzer, which is billed separately. Build and test the remediation process there before you scale to the organization.</li>
+<li><strong>Exclude known exceptions.</strong> <a href="https://aws.amazon.com/blogs/security/customize-the-scope-of-iam-access-analyzer-unused-access-analysis/">Exclude specific accounts</a>, or IAM users and roles with specific tags, such as break-glass roles, to reduce noise.</li>
+<li><strong>Be careful with unused permissions.</strong> Some permissions are needed but rarely used, such as permissions for a yearly process or a disaster recovery runbook. Confirm with the role owner before removing them.</li>
+<li><strong>Know what Security Hub already includes.</strong> Security Hub creates a service-linked unused access analyzer at no additional cost, with a 90-day lookback that you cannot configure. See <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/unused-access-findings.html">Understanding unused access findings in Security Hub</a>. An analyzer that you create is separate and is billed on its own.</li>
+</ul>
+<h3 id="internal-access-analyzer">Internal access analyzer</h3>
+<p>The <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-create-internal.html">internal access analyzer</a> answers a question the external access analyzer cannot: which IAM roles and users inside your organization or account can access a resource. Use it for resources where access between your own accounts matters, such as an S3 bucket with customer data or a DynamoDB table with financial records. When the organization is the zone of trust, access that stays inside the organization never produces an external access finding, even when it was not intended.</p>
+<p>Best practices:</p>
+<ul>
+<li><strong>Monitor only critical resources.</strong> Internal access analysis is charged per resource monitored per Region per month, and you choose the resources. Start with a short list of high-risk resources.</li>
+<li><strong>Remove unused access first.</strong> Fewer unused roles means fewer principals with access to review, so findings are easier to act on.</li>
+<li><strong>Know the limits.</strong> You can create one organization-level internal access analyzer per organization per Region (see <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-quotas.html">IAM Access Analyzer quotas</a>), and it cannot generate findings for organizations with more than 70,000 principals (IAM users and roles combined).</li>
+</ul>
+<h2 id="policy-checks-and-policy-generation">Policy checks and policy generation</h2>
+<h3 id="policy-validation">Policy validation</h3>
+<p><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-validation.html">Policy validation</a> checks a policy against IAM policy grammar and AWS best practices and returns four types of findings: errors, security warnings, general warnings, and suggestions. You can use it in the JSON policy editor in the IAM console, the AWS CLI, or the <code>ValidatePolicy</code> API. Policy validation has no additional charge.</p>
+<p>Best practices:</p>
+<ul>
+<li><strong>Run it in your pipeline.</strong> Use the <a href="https://github.com/awslabs/aws-cloudformation-iam-policy-validator">IAM Policy Validator for AWS CloudFormation</a> or the <a href="https://github.com/awslabs/terraform-iam-policy-validator">IAM Policy Validator for Terraform</a> to fail a build when a template has errors or security warnings.</li>
+<li><strong>Validate organization policies before you attach them.</strong> A mistake in an SCP or RCP can affect every account in its scope.</li>
+</ul>
+<h3 id="custom-policy-checks">Custom policy checks</h3>
+<p><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-custom-policy-checks.html">Custom policy checks</a> use automated reasoning to verify that a policy meets your security standards. They let security teams approve compliant policy changes automatically and spend review time on the ones that are not.</p>
+<ul>
+<li><code>CheckNoNewAccess</code> checks whether an updated policy allows new access compared with the existing policy or a reference policy.</li>
+<li><code>CheckAccessNotGranted</code> checks that a policy does not grant a list of critical actions, resources, or both that you define.</li>
+<li><code>CheckNoPublicAccess</code> checks whether a resource policy can grant public access to a specified resource type.</li>
+</ul>
+<p>Best practices:</p>
+<ul>
+<li><strong>Run policy validation first.</strong> It is free and catches errors before you pay for a custom check.</li>
+<li><strong>Run checks only when a policy changes</strong>, for example at the pull request stage, rather than on every pipeline run.</li>
+<li><strong>Keep a shared list of critical actions</strong> for <code>CheckAccessNotGranted</code>, such as actions that turn off logging or delete encryption keys, and own it like any other security standard.</li>
+<li><strong>Use <code>CheckNoNewAccess</code> to protect tightened policies.</strong> After you reduce a policy to least privilege, the check fails any change that expands it again.</li>
+</ul>
+<h3 id="policy-generation">Policy generation</h3>
+<p><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html">Policy generation</a> reviews CloudTrail logs for an IAM role or user and generates a policy template that contains the permissions the entity used in a date range you choose. Policy generation has no additional charge.</p>
+<p>Best practices:</p>
+<ul>
+<li><strong>Use it to move a workload from development to production.</strong> Run the workload in a non-production account with broad permissions, generate a policy from that activity, then review and apply it in production.</li>
+<li><strong>Review the output before you apply it.</strong> Add permissions the workload needs but did not use in the date range, and add resource-level restrictions where the template uses wildcards.</li>
+<li><strong>Check your trail first.</strong> Policy generation does not support the CloudTrail trails that AWS Control Tower creates. If you use Control Tower, see <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html">policy generation</a> for the supported options.</li>
+</ul>
+<h2 id="operationalizing">Operationalizing</h2>
+<h3 id="recommended-order-of-adoption">Recommended order of adoption</h3>
+<ol>
+<li>Enable the <strong>external access analyzer</strong> at the organization level, in each Region where you use supported resources. Resolve or archive public and unexpected cross-account findings.</li>
+<li>Enable the <strong>unused access analyzer</strong> with a long tracking period. Remove unused credentials and roles.</li>
+<li>Enable the <strong>internal access analyzer</strong> for your most critical resources.</li>
+<li>Add <strong>policy validation</strong> to the CI/CD pipelines that deploy IAM policies.</li>
+<li>Add <strong>custom policy checks</strong> for your highest-risk policy changes.</li>
+</ol>
+<p>Policy validation has no additional charge and can be added at any point.</p>
+<p>Cleaning up external and unused access first means fewer roles to analyze and fewer findings to review in each later step.</p>
+<h3 id="reducing-finding-noise-with-archive-rules">Reducing finding noise with archive rules</h3>
+<p><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-archive-rules.html">Archive rules</a> automatically archive new findings that match criteria you define. You can also apply them to existing findings.</p>
+<ul>
+<li>Create archive rules for access you have reviewed and approved, such as a known vendor account.</li>
+<li>For the <code>AWSReservedSSO_</code> roles that IAM Identity Center creates, archive only their external access findings. Their unused access findings show which IAM Identity Center permission sets to tighten, so do not archive them.</li>
+</ul>
+<h3 id="prioritizing-unused-access-findings">Prioritizing unused access findings</h3>
+<p>A first run of the unused access analyzer usually produces many findings. Remediate in this order:</p>
+<ol>
+<li>Unused IAM user access keys. Long-term credentials are a common target.</li>
+<li>Unused IAM user passwords.</li>
+<li>Unused roles. Deleting them also lowers the cost of unused access analysis.</li>
+<li>Unused permissions on active roles and users. Confirm with the owner first.</li>
+</ol>
+<p>For unused permission findings, IAM Access Analyzer can recommend replacement policies. Policy recommendation is not supported for IAM Identity Center roles, for IAM users that are in a user group, or for permissions policies that include <code>NotAction</code>. See <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-findings-remediate.html">Resolving unused permission findings</a>.</p>
+<h3 id="routing-findings">Routing findings</h3>
+<ul>
+<li>Use <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-eventbridge.html">Amazon EventBridge</a> to send new findings to the team that owns the resource, through a ticketing system or chat, or to start automated remediation.</li>
+<li>Use the <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-securityhub-integration.html">Security Hub CSPM integration</a> to see IAM Access Analyzer findings next to findings from other security services. Security Hub CSPM receives external and unused access findings. For cross-account access, it shows one external principal at a time, so view IAM Access Analyzer for the full list of external principals.</li>
+<li>Use consistent role names and tags, such as an application ID, so you can route a finding to its owner without investigation.</li>
+</ul>
+<h2 id="cost-considerations">Cost considerations</h2>
+<p>External access analysis, policy validation, and policy generation have no additional charge. Internal access analysis, unused access analysis, and custom policy checks are paid features. Each internal access analyzer and each unused access analyzer is billed separately. See <a href="https://aws.amazon.com/iam/access-analyzer/pricing/">IAM Access Analyzer pricing</a> for current prices.</p>
+<ul>
+<li><strong>Internal access analyzer</strong> is charged per resource monitored per Region per month. Monitor only critical resources, and remove resources from the analyzer when they no longer need monitoring.</li>
+<li><strong>Unused access analyzer</strong> is charged per IAM role or user analyzed per month. Because roles and users are global, one analyzer covers all Regions. Deleting unused roles and users lowers the cost. Excluding accounts or tagged roles you do not need to review also lowers it.</li>
+<li><strong>Security Hub unused access analysis</strong> is included with Security Hub at no additional cost, with a fixed 90-day lookback. See <a href="https://docs.aws.amazon.com/securityhub/latest/userguide/unused-access-findings.html">Understanding unused access findings in Security Hub</a>.</li>
+<li><strong>Custom policy checks</strong> are charged per API call. Run free policy validation first, and run custom checks only when a policy changes.</li>
+</ul>
+<h2 id="resources">Resources</h2>
+<h3 id="workshops-and-learning">Workshops and learning</h3>
+<ul>
+<li><a href="https://aws.amazon.com/iam/access-analyzer/resources/">IAM Access Analyzer resources</a></li>
+<li><a href="https://github.com/aws-samples/aws-iam-refining-policy-permissions">Refining IAM permissions sample code</a></li>
+</ul>
+<h3 id="tools">Tools</h3>
+<ul>
+<li><a href="https://github.com/awslabs/aws-cloudformation-iam-policy-validator">IAM Policy Validator for AWS CloudFormation</a></li>
+<li><a href="https://github.com/aws-actions/cloudformation-aws-iam-policy-validator">IAM Policy Validator for AWS CloudFormation GitHub Action</a></li>
+<li><a href="https://github.com/awslabs/terraform-iam-policy-validator">IAM Policy Validator for Terraform</a></li>
+<li><a href="https://github.com/aws-actions/terraform-aws-iam-policy-validator">IAM Policy Validator for Terraform GitHub Action</a></li>
+</ul>
+<h3 id="blogs">Blogs</h3>
+<ul>
+<li><a href="https://aws.amazon.com/blogs/security/how-to-prioritize-iam-access-analyzer-findings/">How to prioritize IAM Access Analyzer findings</a></li>
+<li><a href="https://aws.amazon.com/blogs/security/how-to-automatically-archive-expected-iam-access-analyzer-findings/">How to automatically archive expected IAM Access Analyzer findings</a></li>
+<li><a href="https://aws.amazon.com/blogs/security/iam-access-analyzer-simplifies-inspection-of-unused-access-in-your-organization/">IAM Access Analyzer simplifies inspection of unused access in your organization</a></li>
+<li><a href="https://aws.amazon.com/blogs/security/customize-the-scope-of-iam-access-analyzer-unused-access-analysis/">Customize the scope of IAM Access Analyzer unused access analysis</a></li>
+<li><a href="https://aws.amazon.com/blogs/security/monitoring-and-optimizing-the-cost-of-the-unused-access-analyzer-in-iam-access-analyzer/">Monitoring and optimizing the cost of the unused access analyzer in IAM Access Analyzer</a></li>
+<li><a href="https://aws.amazon.com/blogs/aws/verify-internal-access-to-critical-aws-resources-with-new-iam-access-analyzer-capabilities/">Verify internal access to critical AWS resources with new IAM Access Analyzer capabilities</a></li>
+<li><a href="https://aws.amazon.com/blogs/security/validate-iam-policies-in-cloudformation-templates-using-iam-access-analyzer/">Validate IAM policies in CloudFormation templates using IAM Access Analyzer</a></li>
+<li><a href="https://aws.amazon.com/blogs/security/how-to-implement-iam-policy-checks-with-visual-studio-code-and-iam-access-analyzer/">How to implement IAM policy checks with Visual Studio Code and IAM Access Analyzer</a></li>
+<li><a href="https://aws.amazon.com/blogs/security/use-iam-access-analyzer-policy-generation-to-grant-fine-grained-permissions-for-your-aws-cloudformation-service-roles/">Use IAM Access Analyzer policy generation to grant fine-grained permissions for your AWS CloudFormation service roles</a></li>
+</ul>
+<h3 id="documentation">Documentation</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html">IAM Access Analyzer user guide</a></li>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-resources.html">IAM Access Analyzer supported resource types</a></li>
+<li><a href="https://aws.amazon.com/iam/access-analyzer/pricing/">IAM Access Analyzer pricing</a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; Amazon 2023
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["tabs", "content.code.copy", "announce.dismiss", "header.autohide"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/expandable-table.js"></script>
+      
+    
+  </body>
+</html>
