@@ -18,37 +18,37 @@ Other AWS services and third-party services can subscribe to the data that's sto
 
 This guide is geared towards security practitioners who are responsible for collecting and normalizing security logs across AWS and hybrid environments. The best practices are presented in the order they should be considered for a Security Lake deployment for easier consumption. However, the topics can be consumed in any order necessary. 
 
-* [Pre-requisites for deploying Security Lake](#pre-requisites-for-deploying-Security-Lake)
-    * [Permissions and roles](#permissions-and-roles)
-    * [Delegated administration](#delegated-administration)
-    * [CloudTrail management events](#cloudTrail-management-events)
+* [Pre-requisites for deploying Security Lake](#pre-requisites-for-deploying-security-lake)
+  * [Permissions and roles](#permissions-and-roles)
+  * [Delegated administration](#delegated-administration)
+  * [CloudTrail management events](#cloudtrail-management-events)
 * [Plan your deployment](#plan-your-deployment)
-    * [What regions to collect security data from](#what-regions-to-collect-security-data-from)
-    * [Native data sources](#native-data-sources)
-    * [Security Lake partners](#security-Lake-partners)
-    * [Custom data sources](#custom-data-sources)
-* [Implementing Security Lake](#implementing-Security-Lake)
-* [Fine tuning your Security Lake implementation](#fine-tuning-your-Security-Lake-implementation)
-    * [Changes by log source](#changes-by-log-source)
-    * [Changes by region](#changes-by-region)
-    * [Changes by account and region](#changes-by-account-and-region)
-    * [Adding regions and accounts](#adding-regions-and-accounts)
-    * [Changing S3 lifecycle directly](#changing-S3-lifecycle-directly)
+  * [What regions to collect security data from](#what-regions-to-collect-security-data-from)
+  * [Native data sources](#native-data-sources)
+  * [Security Lake partners](#security-lake-partners)
+  * [Custom data sources](#custom-data-sources)
+* [Implementing Security Lake](#implementing-security-lake)
+* [Fine tuning your Security Lake implementation](#fine-tuning-your-security-lake-implementation)
+  * [Changes by log source](#changes-by-log-source)
+  * [Changes by region](#changes-by-region)
+  * [Changes by account and region](#changes-by-account-and-region)
+  * [Adding regions and accounts](#adding-regions-and-accounts)
+  * [Changing S3 lifecycle directly](#changing-s3-lifecycle-directly)
 * [Configure collection of third-party data](#configure-collection-of-third-party-data)
-    * [Partner sources](#partner-sources)
-    * [Using Security Hub to route findings to Security Lake](#using-Security-Hub-to-route-findings-to-Security-Lake)
-    * [Custom sources](#custom-sources)
-* [Operationalizing Security Lake](#operationalizing-Security-Lake)
-    * [AWS native analytics](#aws-native-analytics)
-    * [Subscriber partners](#subscriber-partners)
-    * [OCSF schema updates](#ocsf-schema-updates)
+  * [Partner sources](#partner-sources)
+  * [Using Security Hub CSPM to route findings to Security Lake](#using-security-hub-cspm-to-route-findings-to-security-lake)
+  * [Custom sources](#custom-sources)
+* [Operationalizing Security Lake](#operationalizing-security-lake)
+  * [AWS native analytics](#aws-native-analytics)
+  * [Subscriber partners](#subscriber-partners)
+  * [OCSF schema updates](#ocsf-schema-updates)
 * [Cost considerations](#cost-considerations)
-    * [Cost breakdown and visibility](#cost-breakdown-and-visibility)
-    * [Built in cost savings](#built-in-cost-savings)
-    * [Confirm you are not collecting duplicate native logs](#confirm-you-are-not-collecting-duplicate-native-logs)
-    * [CloudTrail management event cost savings](#cloudTrail-management-event-cost-savings)
-    * [Rollup regions](#rollup-regions)
-    * [Moving logs to glacier](#moving-logs-to-glacier)
+  * [Cost breakdown and visibility](#cost-breakdown-and-visibility)
+  * [Built in cost savings](#built-in-cost-savings)
+  * [Confirm you are not collecting duplicate native logs](#confirm-you-are-not-collecting-duplicate-native-logs)
+  * [CloudTrail management event cost savings](#cloudtrail-management-event-cost-savings)
+  * [Rollup regions](#rollup-regions_1)
+  * [Moving logs to glacier](#moving-logs-to-glacier)
 * [Additional resources](#additional-resources)
 
 ## Pre-requisites for deploying Security Lake
@@ -56,7 +56,7 @@ This guide is geared towards security practitioners who are responsible for coll
 In order to deploy Security Lake, you will need to address the following pre-requisites ahead of time. 
 
 ### Permissions and roles
-Before getting started with Amazon Security Lake you need to ensure you have permissions to administer the service. You can use the AWS Managed Policy called “[AmazonSecuriyLakeAdministrator](https://docs.aws.amazon.com/security-lake/latest/userguide/security-iam-awsmanpol.html#security-iam-awsmanpol-AmazonSecurityLakeAdministrator)”, but always keep least privilege in mind. If you plan to enable or configure Security Lake programmatically, or plan to use the API or CLI to access it, you must create the IAM roles noted [here](https://docs.aws.amazon.com/security-lake/latest/userguide/getting-started.html#get-started-programmatic) . If you use the console to enable and configure Security Lake, these roles will be managed for you. While not necessary, we generally recommend customers deploy Security Lake using the console for this reason. 
+Before getting started with Amazon Security Lake you need to ensure you have permissions to administer the service. You can use the AWS Managed Policy called “[AmazonSecurityLakeAdministrator](https://docs.aws.amazon.com/security-lake/latest/userguide/security-iam-awsmanpol.html#security-iam-awsmanpol-AmazonSecurityLakeAdministrator)”, but always keep least privilege in mind. If you plan to enable or configure Security Lake programmatically, or plan to use the API or CLI to access it, you must create the IAM roles noted [here](https://docs.aws.amazon.com/security-lake/latest/userguide/getting-started.html#get-started-programmatic) . If you use the console to enable and configure Security Lake, these roles will be managed for you. While not necessary, we generally recommend customers deploy Security Lake using the console for this reason. 
 
 ### Delegated administration
 You will need to use your AWS Organization Management Account to designate a Security Lake delegated administrator account. You should think through which account in your AWS Organization is best suited to use as the Security Lake delegated administrator. The [AWS Security Reference Architecture](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/welcome.html) recommends using the [Log Archive account](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/log-archive.html) as the delegated administration for Security Lake. More details on recommended account structure for your organization can be found [here](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/organizations.html). 
@@ -72,28 +72,29 @@ Security Lake offers a 15-day free trial. We recommend making the most out of th
 Security Lake is a regional service with global visibility. This gives you the ability to access the Security Lake console in one region and configure log collection across all of your desired regions. We recommend enabling Security Lake in all regions, even those you are not actively using. Security Lake is a pay as you go service. So, since it will collect next to no data in unused regions, it remains cost effective to enable Security Lake in all regions. Then, in the event activity occurs in an unexpected region, you will have captured the related logs and can use them for investigation. Alternatively, customers can choose to entirely block unused regions using an SCP such as [this](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_examples_general.html#example-scp-deny-region). 
 
 ### Rollup regions
-You can optionally aggregate your data using “rollup regions”. A rollup region is a region you choose to receive a copy of security data from “contributing regions” that you specify. To elaborate on this point it is important to remember that although S3 bucket names are globally unique the data stored in S3 is specific to a region. When configuring Security Lake a separate bucket is created for each region you are collecting logs in. Using rollup regions, you can have contributing regions “rollup” their data to your rollup region bucket allowing all of your logs to be stored in the region you specify. This can provide needed flexibility for data residency requirements. Note that data from the rollup region is replicated, not moved. If you’d like to minimize duplicative data you can use a storage class transition for the contributing region to set an expiration period for the data. We recommend setting the expiration period to a comfortable length based on your own risk profile and control environment. For example, some customers find an expiration period of 3 days is the appropriate balance between cost and the risk of lost logs since it’s long enough to cover an issue that occurs over the weekend. Other customers prefer an expiration period of 7 days to have a longer time to identify any issues.  
+You can optionally aggregate your data using “rollup regions”. A rollup region is a region you choose to receive a copy of security data from “contributing regions” that you specify. To elaborate on this point it is important to remember that although S3 bucket names are globally unique the data stored in S3 is specific to a region. When configuring Security Lake a separate bucket is created for each region you are collecting logs in. Using rollup regions, you can have contributing regions “rollup” their data to your rollup region bucket allowing all of your logs to be stored in the region you specify. This can provide needed flexibility for data residency requirements. Note that data from the contributing regions is replicated, not moved. If you’d like to minimize duplicative data you can use a storage class transition for the contributing region to set an expiration period for the data. We recommend setting the expiration period to a comfortable length based on your own risk profile and control environment. For example, some customers find an expiration period of 3 days is the appropriate balance between cost and the risk of lost logs since it’s long enough to cover an issue that occurs over the weekend. Other customers prefer an expiration period of 7 days to have a longer time to identify any issues.  
 
 ### Native data sources
 Before deploying Security Lake, consider what native data sources you would like to collect. Security Lake supports the managed collection of the following native AWS logs: 
 
 * Default logs
-    * AWS CloudTrail management events
-    * Amazon Elastic Kubernetes Service (Amazon EKS) Audit Logs
-    * Amazon Route 53 resolver query logs
-    * AWS Security Hub findings (includes findings Security Hub consumes)
-    * Amazon Virtual Private Cloud (Amazon VPC) Flow Logs
+  * AWS CloudTrail management events
+  * AWS CloudTrail Lambda data events
+  * Amazon Elastic Kubernetes Service (Amazon EKS) Audit Logs
+  * Amazon Route 53 resolver query logs
+  * AWS Security Hub CSPM findings (includes findings Security Hub CSPM consumes)
+  * Amazon Virtual Private Cloud (Amazon VPC) Flow Logs
 * Opt-in logs
-    * AWS CloudTrail data events (S3, Lambda)
-    * Amazon Web Application Firewall logs
+  * AWS CloudTrail S3 data events
+  * Amazon Web Application Firewall logs
 
 
-During deployment, you will be able to choose which logs to collect. Default logs will already be selected, but you can choose to not collect any of them. AWS CloudTrail data events and WAF logs aren’t collected by default due to their high volume and associated cost in collecting them. If you would like to collect these logs, you will need to opt-in to collecting them during deployment or via a configuration change after deployment. 
+During deployment, you will be able to choose which logs to collect. Default logs will already be selected, but you can choose to not collect any of them. AWS CloudTrail S3 data events and WAF logs aren’t collected by default due to their high volume and associated cost in collecting them. If you would like to collect these logs, you will need to opt-in to collecting them during deployment or via a configuration change after deployment. 
 
 We recommend turning on all of the default AWS log sources. Security Lake will collect these logs on your behalf without you needing to make any additional configuration at the service or resource level (except for CloudTrail management events as noted in the pre-requisites section above). Security Lake will then transform this data into [Open Cybersecurity Schema Framework (OCSF)](https://github.com/ocsf) format, and put these logs in an S3 bucket in your environment in Apache Parquet files. Opt-in log sources are generally very high volume, resulting in higher costs to collect and store these logs. Many customers see value in collecting these logs but we recommend fully understanding the security benefit they provide versus the cost to collect them before deciding to collect these log sources.
 
 ### Security Lake partners
-A major benefit of Security Lake is the pre-built partner integrations designed to send data to Security Lake or consume data from it. There are three types of Security Lake partners: source partners, subscriber partners, and service partners. [Source partners](https://aws.amazon.com/security-lake/partners/#Source_Partners) are third-parties that can send security logs and findings to Security Lake in the OCSF format. [Subscriber partners](https://aws.amazon.com/security-lake/partners/#Subscriber_Partners) are third-parties that receive data from Security Lake. They are often tools that help with security use cases such as threat detection, investigation, and incident response. [Service partners](https://aws.amazon.com/security-lake/partners/#Service_Partners) are third-parties that help you build or utilize Security Lake. 
+A major benefit of Security Lake is the pre-built partner integrations designed to send data to Security Lake or consume data from it. There are three types of Security Lake partners: source partners, subscriber partners, and service partners. [Source partners](https://docs.aws.amazon.com/security-lake/latest/userguide/integrations-third-party.html) are third-parties that can send security logs and findings to Security Lake in the OCSF format. [Subscriber partners](https://docs.aws.amazon.com/security-lake/latest/userguide/integrations-third-party.html) are third-parties that receive data from Security Lake. They are often tools that help with security use cases such as threat detection, investigation, and incident response. [Service partners](https://docs.aws.amazon.com/security-lake/latest/userguide/integrations-third-party.html) are third-parties that help you build or utilize Security Lake. 
 
 To make the most of the Security Lake 15-day free trial, you can test integrations in a sandbox account to make sure you can quickly deploy partner integrations when testing Security Lake with production data. Each partner has specific integration details which can be found [here](https://docs.aws.amazon.com/security-lake/latest/userguide/integrations-third-party.html). 
 
@@ -117,7 +118,7 @@ You should now be ready to deploy Security Lake across your AWS Organization. Du
 6. Next, you will select what regions to ingest the previously selected log sources from. Again, you will have the option to collect from the default regions (all supported regions), or specify regions manually.
     ![image4](../../images/security-lake/Image4.jpg)
     ![image5](../../images/security-lake/Image5.jpg)
-7. Next, you will select the accounts to ingest data from. You can select to collect from all accounts in your organization, specific accounts (listed in CSV format), or just the current account. The check box at the bottom of this window applies your Security Lake collection settings to any new accounts added to your organization. This allows for managed log collection even as your organization grows. We recommend leaving this feature enabled to reduce manual effort when new accounts are added to your organization. Uncheck this box if you do not wish to have his behavior. If you’ve already deployed Security Lake, and would like to confirm this setting is enabled, you can use this [API call to check](https://docs.aws.amazon.com/security-lake/latest/APIReference/API_GetDataLakeOrganizationConfiguration.html), and this [API call to enable the setting](https://docs.aws.amazon.com/security-lake/latest/APIReference/API_CreateDataLakeOrganizationConfiguration.html). 
+7. Next, you will select the accounts to ingest data from. You can select to collect from all accounts in your organization, specific accounts (listed in CSV format), or just the current account. The check box at the bottom of this window applies your Security Lake collection settings to any new accounts added to your organization. This allows for managed log collection even as your organization grows. We recommend leaving this feature enabled to reduce manual effort when new accounts are added to your organization. Uncheck this box if you do not wish to have this behavior. If you’ve already deployed Security Lake, and would like to confirm this setting is enabled, you can use this [API call to check](https://docs.aws.amazon.com/security-lake/latest/APIReference/API_GetDataLakeOrganizationConfiguration.html), and this [API call to enable the setting](https://docs.aws.amazon.com/security-lake/latest/APIReference/API_CreateDataLakeOrganizationConfiguration.html). 
     ![image6](../../images/security-lake/Image6.jpg)
 8. Please note that during initial setup, Security Lake can only be configured to collect all selected log sources from all selected accounts and regions. In other words, the logs you select will be applied to all accounts and regions where you are enabling Security Lake. If you have more specific requirements, like collecting different log sources in different regions or excluding a log source for a certain account you can configure this after initial deployment via the Security Lake console. 
 9. Optionally configure service access and tags. For more details on service access, refer to the [Security Lake documentation](https://docs.aws.amazon.com/security-lake/latest/userguide/getting-started.html#prerequisites). 
@@ -128,7 +129,7 @@ You should now be ready to deploy Security Lake across your AWS Organization. Du
     ![image9](../../images/security-lake/Image9.jpg)
 12. If you’d like to add a storage transition that will apply across your entire Security Lake deployment, you can do so now by clicking “Add transition”, specifying the desired storage class, and entering the number of days. You can create more granular storage transitions for each region after initial deployment via the Security Lake console. 
     ![image10](../../images/security-lake/Image10.jpg)
-13. If you configured a rollup region, you will also be prompted to create a new service roll for replication, or choose to use an existing one. For details on using an existing role, see the [Security Lake documentation](https://docs.aws.amazon.com/security-lake/latest/userguide/manage-regions.html#add-rollup-region). 
+13. If you configured a rollup region, you will also be prompted to create a new service role for replication, or choose to use an existing one. For details on using an existing role, see the [Security Lake documentation](https://docs.aws.amazon.com/security-lake/latest/userguide/manage-regions.html#add-rollup-region). 
     ![image11](../../images/security-lake/Image11.jpg)
 14. Click next to be taken to review your deployment of Security Lake. These settings can be changed later, but we recommend taking time to confirm your configuration options now. When you are ready, click “Create” to deploy Security Lake. 
 15. After a few minutes, you should see confirmation that security lake has been successfully deployed in all of the selected regions. Security Lake will immediately begin collecting data. 
@@ -174,13 +175,13 @@ Since Security Lake’s underlying storage architecture is S3, you can configure
 Security Lake enables you to easily collect AWS log sources, but one of the main concepts of a data lake is to be able to collect many different data sources so that you can derive insights from this data.
 
 ### Partner sources
-If you would like to collect a third party log source, begin by checking if it is a supported [Security Lake source partner](https://aws.amazon.com/security-lake/partners/#Source_Partners). Security Lake source partners have already built an integration that allows you to send logs or findings from their solution to Security Lake in OCSF format. The details of this integration vary by partner, but links to all partner integration documentation is can be found [here](https://docs.aws.amazon.com/security-lake/latest/userguide/integrations-third-party.html). Follow the applicable guidance published by the partner.
+If you would like to collect a third party log source, begin by checking if it is a supported [Security Lake source partner](https://docs.aws.amazon.com/security-lake/latest/userguide/integrations-third-party.html). Security Lake source partners have already built an integration that allows you to send logs or findings from their solution to Security Lake in OCSF format. The details of this integration vary by partner, but links to all partner integration documentation can be found [here](https://docs.aws.amazon.com/security-lake/latest/userguide/integrations-third-party.html). Follow the applicable guidance published by the partner.
 
-### Using Security Hub to route findings to Security Lake
-Security Hub supports the collection of security findings from a wide range of third-party sources. These findings can then be sent to Security Lake. If you are looking to send security data from a third-party security source to Security Lake, and it isn’t a source partner, we recommend checking if it has a Security Hub integration by reviewing this [list](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-partner-providers.html).
+### Using Security Hub CSPM to route findings to Security Lake
+Security Hub CSPM supports the collection of security findings from a wide range of third-party sources. These findings can then be sent to Security Lake. If you are looking to send security data from a third-party security source to Security Lake, and it isn’t a source partner, we recommend checking if it has a Security Hub integration by reviewing this [list](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-partner-providers.html).
 
 ### Custom sources
-In Amazon Security Lake you can use Custom sources to collect logs or findings from any source. For example, you can collect logs from an on-premises DNS server, SaaS applications, custom applications, or from other cloud providers. You will be responsible for any necessary transformation to OCSF before bringing these types of log sources into Security Lake. AWS services like [Glue](https://aws.amazon.com/glue/), [Data Pipeline](https://docs.aws.amazon.com/datapipeline/latest/DeveloperGuide/what-is-datapipeline.html), and [Kinesis](https://aws.amazon.com/kinesis/) can help convert your custom log sources into OCSF. [AWS AppFabric](https://aws.amazon.com/appfabric/) can also help by converting logs from [supported SaaS applications](https://aws.amazon.com/appfabric/supported-applications/) into OCSF. For more details about AppFabric’s integration with Security Lake, refer to the AppFabric [documentation](https://docs.aws.amazon.com/appfabric/latest/adminguide/security-lake.html#security-lake-audit-log-ingestion).
+In Amazon Security Lake you can use Custom sources to collect logs or findings from any source. For example, you can collect logs from an on-premises DNS server, SaaS applications, custom applications, or from other cloud providers. You will be responsible for any necessary transformation to OCSF before bringing these types of log sources into Security Lake. AWS services like [Glue](https://aws.amazon.com/glue/) and [Kinesis](https://aws.amazon.com/kinesis/) can help convert your custom log sources into OCSF. [AWS AppFabric](https://aws.amazon.com/appfabric/) can also help by converting logs from [supported SaaS applications](https://aws.amazon.com/appfabric/supported-applications/) into OCSF. For more details about AppFabric’s integration with Security Lake, refer to the AppFabric [documentation](https://docs.aws.amazon.com/appfabric/latest/adminguide/security-lake.html#security-lake-audit-log-ingestion).
 
 To understand how to create a custom source in Security Lake refer to the [Security Lake documentation](https://docs.aws.amazon.com/security-lake/latest/userguide/custom-sources.html). For a pattern on how to collect data from a custom source we recommend looking at this [Security Lake blog post](https://aws.amazon.com/blogs/security/get-custom-data-into-amazon-security-lake-through-ingesting-azure-activity-logs/). 
 
@@ -189,16 +190,16 @@ To understand how to create a custom source in Security Lake refer to the [Secur
 Once your security logs have been centrally collected and normalized to OCSF format, you will naturally want to derive insights and value from the data you are collecting. This can be done using AWS native analytics solutions or by using Security Lake subscriber partner solutions. 
 
 ### AWS native analytics
-Your Security Lake data ultimately resides in S3, so there is a wide range of AWS native analytics solutions you can take advantage of. The native solutions we recommend considering for use with Security Lake are [Athena](https://aws.amazon.com/athena/), [QuickSight](https://aws.amazon.com/quicksight/?amazon-quicksight-whats-new.sort-by=item.additionalFields.postDateTime&amazon-quicksight-whats-new.sort-order=desc), and [OpenSearch](https://aws.amazon.com/opensearch-service/).  
+Your Security Lake data ultimately resides in S3, so there is a wide range of AWS native analytics solutions you can take advantage of. The native solutions we recommend considering for use with Security Lake are [Athena](https://aws.amazon.com/athena/), [AWS Quick Sight](https://aws.amazon.com/quick/quicksight/), and [OpenSearch](https://aws.amazon.com/opensearch-service/).  
 
 Athena allows you to run SQL queries against Security Lake data. Once Security Lake is deployed, it is integrated with Athena by default. If you have never used Athena before, you will need to configure an S3 bucket for Athena to write query results to. See the Athena [documentation](https://docs.aws.amazon.com/athena/latest/ug/query-results-specify-location-console.html) for help doing this. You can find examples of queries you can run on your Security Lake data, along with additional guidance, [here](https://docs.aws.amazon.com/security-lake/latest/userguide/subscriber-query-examples.html). Athena is the recommended analytics approach for security data you are not accessing frequently. It can also enable your security team to run ad-hoc investigations and reports. In some cases, Athena can enable customers to shorten retention windows in downstream, more costly, analytics solutions or stop sending rarely used logs all together. 
 
-QuickSight allows you to create dashboards and reports based on Security Lake data and share them with your stakeholders. This the recommended approach for customers looking for cost effective reporting capabilities to use with Security Lake. QuickSight also offers generative AI features through [Amazon Q in QuickSight](https://aws.amazon.com/quicksight/q/), allowing users to interact with their security data using natural language. If you are interested in using QuickSight with Security Lake, we recommend evaluating the pre-built AWS Solution “[Security Insights on AWS](https://aws.amazon.com/solutions/implementations/security-insights-on-aws/)”. 
+AWS Quick Sight allows you to create dashboards and reports based on Security Lake data and share them with your stakeholders. This is the recommended approach for customers looking for cost effective reporting capabilities to use with Security Lake. AWS Quick Sight also offers generative AI features in [AWS Quick](https://aws.amazon.com/quick/quicksight/), allowing users to interact with their security data using natural language. 
 
 OpenSearch is an open-source search and analytics suite that can be deployed as a managed service in AWS. OpenSearch supports using an ingestion pipeline for Security Lake and a zero-ETL integration with Security Lake. The ingestion pipeline approach is recommended for Security Lake customers looking for near real-time search and analytics capabilities or that need alerting based on their Security Lake data. The zero-ETL approach is recommended for customers who would like to query Security Lake data without the extra step, and cost, of moving it to an OpenSearch cluster. The zero-ETL approach offers a balance between cost efficiency and performance, especially with OpenSearch features like indexed views and dashboards. Both deployment options are documented in the following blog posts: [ingestion pipeline approach](https://aws.amazon.com/blogs/big-data/generate-security-insights-from-amazon-security-lake-data-using-amazon-opensearch-ingestion/) and [zero-ETL approach](https://aws.amazon.com/blogs/aws/introducing-amazon-opensearch-service-zero-etl-integration-for-amazon-security-lake/).
 
 ### Subscriber partners
-[Subscriber partners](https://aws.amazon.com/security-lake/partners/#Subscriber_Partners) offer additional ways to make use of your Security Lake data. Many popular SIEM, SOAR, XDR, and security analytics tools are Security Lake partners. This means they can ingest data from your deployment of Security Lake. These partners play a critical role in extending what you can do with your Security Lake data. Security Lake can also simplify the implementation and management of these security analytics solutions. Customers can use Security Lake as a managed solution to collect native AWS logs, aggregate them to one account and region, and then have one point of integration with the downstream analytics solution. 
+[Subscriber partners](https://docs.aws.amazon.com/security-lake/latest/userguide/integrations-third-party.html) offer additional ways to make use of your Security Lake data. Many popular SIEM, SOAR, XDR, and security analytics tools are Security Lake partners. This means they can ingest data from your deployment of Security Lake. These partners play a critical role in extending what you can do with your Security Lake data. Security Lake can also simplify the implementation and management of these security analytics solutions. Customers can use Security Lake as a managed solution to collect native AWS logs, aggregate them to one account and region, and then have one point of integration with the downstream analytics solution. 
 
 Security Lake subscribers have two different access models. Data access, which allows logs to be sent to the partner solution, and query access, which only allows the partner solution to run queries against Security Lake data and return the results. When configuring a Security Lake subscriber of either type, you are able to select what log sources the subscriber has access to. For additional details on configuring subscribers and  managing their access, refer to the Security Lake [documentation](https://docs.aws.amazon.com/security-lake/latest/userguide/subscriber-management.html). 
 
@@ -242,17 +243,17 @@ Glacier storage classes can reduce S3 storage costs, but come with tradeoffs tha
 
 [Documentation: Amazon Security Lake API Reference](https://docs.aws.amazon.com/security-lake/latest/APIReference/Welcome.html)
 
-[Video: AWS re:Inforce 2023 - Build your security data lake w/ Amazon Security Lake, featuring IPG](https://www.youtube.com/watch?v=qcXB6Y_7bNo&pp=ygUUYW1hem9uIHNlY3VyaXR5IGxha2U%3D)
+[Video: AWS re:Inforce 2023 - Build your security data lake w/ Amazon Security Lake, featuring IPG](https://www.youtube.com/watch?v=qcXB6Y_7bNo)
 
-[Video: How to get started and manage Amazon Security Lake with AWS Organizations](https://www.youtube.com/watch?v=fKGhscpwN-k&list=PLhr1KZpdzukfJzNDd8eCJH_TGg24ZTwP6&index=35&t=90s&pp=iAQB)
+[Video: How to get started and manage Amazon Security Lake with AWS Organizations](https://www.youtube.com/watch?v=fKGhscpwN-k)
 
 [Video: Understanding Amazon Security Lake Cost](https://www.youtube.com/watch?v=CbzLCntmgiY)
 
-[Video: Amazon Security Lake with Amazon Athena and Amazon QuickSight](https://www.youtube.com/watch?v=M0GviMezp3w&list=PLhr1KZpdzukfJzNDd8eCJH_TGg24ZTwP6&index=41&t=1s&pp=iAQB)
+[Video: Amazon Security Lake with Amazon Athena and Amazon QuickSight](https://www.youtube.com/watch?v=M0GviMezp3w)
 
-[Video: Amazon Security Lake Custom Source](https://www.youtube.com/watch?v=8MDP3LX2A-A&list=PLhr1KZpdzukfJzNDd8eCJH_TGg24ZTwP6&index=26&t=3s&pp=iAQB)
+[Video: Amazon Security Lake Custom Source](https://www.youtube.com/watch?v=8MDP3LX2A-A)
 
-[Video: Amazon Security Lake integration with Splunk](https://www.youtube.com/watch?v=VSwSwNFPz14&list=PLhr1KZpdzukfJzNDd8eCJH_TGg24ZTwP6&index=4&t=190s&pp=iAQB)
+[Video: Amazon Security Lake integration with Splunk](https://www.youtube.com/watch?v=VSwSwNFPz14)
 
 [Blog: Patterns for consuming custom log sources in Amazon Security Lake](https://aws.amazon.com/blogs/security/patterns-for-consuming-custom-log-sources-in-amazon-security-lake/) 
 
@@ -264,7 +265,7 @@ Glacier storage classes can reduce S3 storage costs, but come with tradeoffs tha
 
 [Blog: How to deploy an Amazon OpenSearch cluster to ingest logs from Amazon Security Lake](https://aws.amazon.com/blogs/security/how-to-deploy-an-amazon-opensearch-cluster-to-ingest-logs-from-amazon-security-lake/)
 
-[Blog: Generate security insights from Amazon Security Lake data using Aamzon OpenSearch Ingestion](https://aws.amazon.com/blogs/big-data/generate-security-insights-from-amazon-security-lake-data-using-amazon-opensearch-ingestion/)
+[Blog: Generate security insights from Amazon Security Lake data using Amazon OpenSearch Ingestion](https://aws.amazon.com/blogs/big-data/generate-security-insights-from-amazon-security-lake-data-using-amazon-opensearch-ingestion/)
 
 [Blog: Introducing Amazon OpenSearch Service and Amazon Security Lake integration to simplify security analytics](https://aws.amazon.com/blogs/aws/introducing-amazon-opensearch-service-zero-etl-integration-for-amazon-security-lake/).
 
