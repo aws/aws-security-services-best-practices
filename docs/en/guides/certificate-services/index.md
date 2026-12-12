@@ -10,40 +10,40 @@ This guide is geared towards security practitioners who are responsible for work
 * [What is AWS Certificate Manager (ACM)?](#what-is-aws-certificate-manager-acm)
 * [What are the benefits of using ACM?](#what-are-the-benefits-of-using-acm)
 * [Getting started with ACM](#getting-started-with-acm)
-    * [Certificate considerations](#certificate-considerations)
-    * [Data protection considerations](#data-protection-considerations)
-    * [AWS CloudFormation considerations](#aws-cloudformation-considerations)
-    * [Turn on AWS CloudTrail](#turn-on-aws-cloudtrail)
+  * [Certificate considerations](#certificate-considerations)
+  * [Data protection considerations](#data-protection-considerations)
+  * [AWS CloudFormation considerations](#aws-cloudformation-considerations)
+  * [Turn on AWS CloudTrail](#turn-on-aws-cloudtrail)
 * [Implementing ACM](#implementing-acm)
-    * [Deployment considerations](#deployment-considerations)
-    * [Domain name considerations](#domain-name-considerations)
-    * [Controlling access to ACM certificates](#controlling-access-to-acm-certificates)
-    * [Certificate pinning](#certificate-pinning)
-    * [Opting out of certificate transparency logging](#opting-out-of-certificate-transparency-logging)
+  * [Deployment considerations](#deployment-considerations)
+  * [Domain name considerations](#domain-name-considerations)
+  * [Controlling access to ACM certificates](#controlling-access-to-acm-certificates)
+  * [Certificate pinning](#certificate-pinning)
+  * [Domain name privacy and certificate transparency](#domain-name-privacy-and-certificate-transparency)
 * [Operationalizing ACM](#operationalizing-acm)
-    * [Setting up automated notifications for expiring certificates with Amazon Eventbridge](#setting-up-automated-notifications-for-expiring-certificates-with-amazon-eventbridge)
-    * [Setting up automated notifications for expiring certificates with CloudWatch alarms](#setting-up-automated-notifications-for-expiring-certificates-with-cloudwatch-alarms)
-    * [Certificate inventory management](#certificate-inventory-management)
-    * [Compliance and auditing](#compliance-and-auditing)
-    * [Managed renewal for imported certificates](#managed-renewal-for-imported-certificates)
-    * [Renewal status tracking](#renewal-status-tracking)
+  * [Setting up automated notifications for expiring certificates with Amazon EventBridge](#setting-up-automated-notifications-for-expiring-certificates-with-amazon-eventbridge)
+  * [Setting up automated notifications for expiring certificates with CloudWatch alarms](#setting-up-automated-notifications-for-expiring-certificates-with-cloudwatch-alarms)
+  * [Certificate inventory management](#certificate-inventory-management)
+  * [Compliance and auditing](#compliance-and-auditing)
+  * [Managed renewal for imported certificates](#managed-renewal-for-imported-certificates)
+  * [Renewal status tracking](#renewal-status-tracking)
 * [What is AWS Private Certificate Authority (AWS Private CA)?](#what-is-aws-private-certificate-authority-aws-private-ca)
 * [What are the benefits of using AWS Private CA?](#what-are-the-benefits-of-using-aws-private-ca)
 * [Getting started with AWS Private CA](#getting-started-with-aws-private-ca)
-    * [Certificate considerations](#certificate-considerations-1)
-    * [Data protection considerations](#data-protection-considerations-1)
-    * [Validation considerations](#validation-considerations)
-    * [Domain name considerations](#domain-name-considerations-1)
-    * [Deployment considerations](#deployment-considerations-1)
-    * [Minimize use of the Root CA if possible](#minimize-use-of-the-root-ca-if-possible)
+  * [Certificate considerations](#certificate-considerations_1)
+  * [Data protection considerations](#data-protection-considerations_1)
+  * [Validation considerations](#validation-considerations)
+  * [Domain name considerations](#domain-name-considerations_1)
+  * [Deployment considerations](#deployment-considerations_1)
+  * [Minimize use of the Root CA if possible](#minimize-use-of-the-root-ca-if-possible)
 * [Implementing AWS Private CA](#implementing-aws-private-ca)
-    * [Certificate authority hierarchy design](#certificate-authority-hierarchy-design)
-    * [Key algorithm and length selection](#key-algorithm-and-length-selection)
-    * [Certificate template configuration](#certificate-considerations-1)
-    * [CA Sharing](#ca-sharing)
-    * [Integration with AWS Services](#integration-with-aws-services)
-    * [Access control and IAM policies secure](#access-control-and-iam-policies-secure)
-    * [Managed revocation](#managed-revocation)
+  * [Certificate authority hierarchy design](#certificate-authority-hierarchy-design)
+  * [Key algorithm and length selection](#key-algorithm-and-length-selection)
+  * [Certificate template configuration](#certificate-template-configuration)
+  * [CA Sharing](#ca-sharing)
+  * [Integration with AWS Services](#integration-with-aws-services)
+  * [Access control and IAM policies secure](#access-control-and-iam-policies-secure)
+  * [Managed revocation](#managed-revocation)
 * [Connector for Kubernetes](#connector-for-kubernetes)
 * [Connector for SCEP](#connector-for-scep)
 * [Connector for Active Directory](#connector-for-active-directory)
@@ -76,22 +76,22 @@ ACM provides managed renewals for all SSL/TLS certificates issued by Amazon. Cer
 
 ### Certificate considerations
 
-ACM manages three types of SSL/TLS certificates: public (domain or email-validated), private, and imported. Users can request a publicly trusted certificate, import a third-party certificate, or or request a private certificate, issued by a customer-owned CA hosted in AWS Private CA. ACM certificates are exclusively compatible with integrated AWS services such as Elastic Load Balancing, CloudFront, and API Gateway. For a full list, see [Services Integrated with ACM](https://docs.aws.amazon.com/acm/latest/userguide/acm-services.html).
+ACM manages three types of SSL/TLS certificates: public (domain or email-validated), private, and imported. Users can request a publicly trusted certificate, import a third-party certificate, or request a private certificate, issued by a customer-owned CA hosted in AWS Private CA. ACM certificates are exclusively compatible with integrated AWS services such as Elastic Load Balancing, CloudFront, and API Gateway. For a full list, see [Services Integrated with ACM](https://docs.aws.amazon.com/acm/latest/userguide/acm-services.html).
 
-The validity period for certificates requested from ACM is fixed at 13 months and cannot be modified for either public or private certificates. If organizations require different validity periods, they should consider importing a certificate from a third-party CA vendor.
+ACM public certificates are valid for 198 days, and ACM private certificates are valid for 13 months (395 days). These validity periods cannot be modified. If organizations require different validity periods, they should consider importing a certificate from a third-party CA vendor.
 
 ## Data protection considerations
 
 When requesting a public certificate from ACM, the service generates a public/private key pair on your behalf. The public key becomes part of the certificate, while ACM uses KMS to encrypt the private key with an encryption context. ACM then stores the certificate and its corresponding encrypted private key. AWS uses the same KMS key to encrypt private keys for all certificates in a specific AWS account and region, with all KMS calls handled internally by ACM.
 
-KMS cryptographic operations with symmetric encryption keys accept an encryption context—an optional set of non-secret key-value pairs containing additional contextual information about the data. This context can be inserted into KMS Encrypt operations to enhance the audibility of API decryption calls. ACM automatically sets the context with values including the certificate ARN of the private key being encrypted, the AWS Region, and the Account ID, which are then cryptographically bound to the ciphertext. The unique encryption context for every ACM certificate creates a logical isolation between certificates.
+KMS cryptographic operations with symmetric encryption keys accept an encryption context—an optional set of non-secret key-value pairs containing additional contextual information about the data. This context can be inserted into KMS Encrypt operations to enhance the auditability of API decryption calls. ACM automatically sets the context with values including the certificate ARN of the private key being encrypted, the AWS Region, and the Account ID, which are then cryptographically bound to the ciphertext. The unique encryption context for every ACM certificate creates a logical isolation between certificates.
 
 Important considerations for ACM public certificates include:
 
 * They cannot directly access KMS operations
 * You cannot modify how ACM calls KMS
 * You are unable to modify the encryption context
-* You are prohibited from exporting the private key of a public certificate
+* You can export the certificate, private key, and certificate chain of a public certificate that you request as an exportable certificate, and deploy it outside integrated AWS services, such as on Amazon EC2 instances, containers, and on-premises hosts.
 
 ### AWS CloudFormation considerations
 
@@ -176,46 +176,9 @@ If you decide to pin a certificate, the following options will not hinder your a
 * [Import your own certificate](https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html) into ACM and then pin your application to the imported certificate. ACM doesn't try to automatically renew imported certificates.
 * If you're using a public certificate, pin your application to all available [Amazon root certificates](https://www.amazontrust.com/repository/). If you're using a private certificate, pin your application to the CA's root certificate.
 
-### Opting out of certificate transparency logging
+### Domain name privacy and certificate transparency
 
-As of April 30 2018, Google Chrome no longer trusts public SSL/TLS certificates that are not recorded in a certificate transparency log. Therefore, beginning April 24, 2018, the Amazon CA began publishing all new certificates and renewals to at least two public logs. Once a certificate has been logged, it cannot be removed.
-
-Logging is performed automatically when you request a certificate or when a certificate is renewed, but you can choose to opt out. Common reasons for doing so include concerns about security and privacy. For example, logging internal host domain names gives potential attackers information about internal networks that would otherwise not be public. In addition, logging could leak the names of new or unreleased products and websites.
-
-To opt out of transparency logging when you are requesting a certificate, use the options parameter of the [request-certificate](https://docs.aws.amazon.com/cli/latest/reference/acm/request-certificate.html) AWS CLI command or the [RequestCertificate](https://docs.aws.amazon.com/acm/latest/APIReference/API_RequestCertificate.html) API operation. If your certificate was issued before April 24, 2018, and you want to make sure that it is not logged during renewal, you can use the [update-certificate-options](https://docs.aws.amazon.com/cli/latest/reference/acm/update-certificate-options.html) command or the [UpdateCertificateOptions](https://docs.aws.amazon.com/acm/latest/APIReference/API_UpdateCertificateOptions.html) API operation to opt out.
-
-**Limitations**
-
-* You cannot use the console to enable or disable transparency logging.
-* You cannot change logging status after a certificate enters its renewal period, typically 60 days before certificate expiry. No error message is generated if a status change fails.
-
-Once a certificate has been logged, it cannot be removed from the log. Opting out at that point will have no effect. If you opt out of logging when you request a certificate and then choose later to opt back in, your certificate will not be logged until it is renewed. If you want the certificate to be logged immediately, we recommend that you issue a new one.
-
-The following example shows you how to use the [request-certificate](https://docs.aws.amazon.com/cli/latest/reference/acm/request-certificate.html) command to disable certificate transparency when you request a new certificate.
-
-```
-aws acm request-certificate \
---domain-name www.example.com \
---validation-method DNS \
---options CertificateTransparencyLoggingPreference=DISABLED \
-```
-
-The preceding command outputs the ARN of your new certificate.
-
-```
-{ 
-    "CertificateArn": "arn:aws:acm:region:account:certificate/certificate_ID" 
-}
-```
-
-If you already have a certificate, and you don't want it to be logged when it is renewed, use the [update-certificate-options](https://docs.aws.amazon.com/cli/latest/reference/acm/update-certificate-options.html) command. This command does not return a value.
-
-```
-aws acm update-certificate-options \
---certificate-arn arn:aws:acm:region:account:\
-certificate/certificate_ID \
---options CertificateTransparencyLoggingPreference=DISABLED
-```
+All public certificates issued by ACM are automatically recorded in public, append-only certificate transparency logs, and you cannot opt out. The domain name is recorded; the private key is not. Do not include confidential or sensitive information in public certificate domain names. You can monitor the logs to confirm that only certificates you authorized were issued for your domain.
 
 ## Operationalizing ACM
 
@@ -229,19 +192,19 @@ ACM does not manage renewal or send expiry notices for certificates issued using
 4. Fill in the name of your rule. Leave all other settings default.
 
 ![EventBridge Rule Detail](../../images/ACM-eventbridge-1.png)
-*Figure 3: Defining the Eventbridge rule detail*
+*Figure 3: Defining the EventBridge rule detail*
 
 4. Scroll down to **Event Pattern**. Under **AWS Service**, choose **Certificate Manager**. 
 5. For **Event Type**, choose **ACM Certificate Approaching Expiration**.
 
 ![EventBridge Event Pattern](../../images/ACM-eventbridge-2.png)
-*Figure 4: Defining the Eventbridge event pattern*
+*Figure 4: Defining the EventBridge event pattern*
 
 6. Click **Next**.
 7. Select the SNS topic created in Step 1.
 
-![Eventbridge Target](../../images/ACM-eventbridge-3.png)
-*Figure 5: Specifying the Eventbridge target*
+![EventBridge Target](../../images/ACM-eventbridge-3.png)
+*Figure 5: Specifying the EventBridge target*
 
 8. Click **Next**, then skip ahead to Step 5.
 9. Review your selections, then click **Create rule**.
@@ -317,7 +280,7 @@ Types of certificates:
 ![Certificate Types](../../images/PCA-hierarchy.png)
 *Figure 6: A simple, three-level CA hierarchy*
 
-ACM offers fixed 13-month validity periods for certificates, while Private CA offers flexible configuration for CAs as well as issued certificates:
+ACM offers fixed validity periods (198 days for public certificates, 13 months for private certificates), while Private CA offers flexible configuration for CAs as well as issued certificates:
 
 * There is no limit for Root CA validity. The Private CA default for root certificates is ten years.
 * Subordinate CAs can have custom validity periods. The Private CA default validity period for a subordinate CA certificate is three years.
@@ -417,7 +380,7 @@ Some considerations for OCSP:
 
 **CRL**
 
-A CRL is a file that includes a list of all revoked certificates, as well as relevant information including reason for revocation. When you configure a CA, you can choose whether or not AWS Private CA creates a complete or partitioned CRL (where a CRL is partitioned into several smaller CRLs). As each CRL can only revoke 50,000 certificates, the more partitioned CRLs you have, the more certificates that you can revoke, up to a 1,000,000 limit for each supported region.
+A CRL is a file that includes a list of all revoked certificates, as well as relevant information including reason for revocation. When you configure a CA, you can choose whether or not AWS Private CA creates a complete or partitioned CRL (where a CRL is partitioned into several smaller CRLs). Each CRL can revoke up to 50,000 certificates. With a complete CRL, a CA can have up to 1 million private certificates. Partitioned CRLs raise the number of certificates a CA can issue. For current values, see the [AWS Private CA quotas](https://docs.aws.amazon.com/general/latest/gr/pca.html#limits_pca).
 
 Some considerations for CRL:
 
@@ -435,11 +398,11 @@ The aws-privateca-issuer plugin offers flexibility, supporting deployments acros
 ![Connector for Kubernetes](../../images/PCA-kubernetes.png)
 *Figure 9: AWS Private CA Connector for Kubernetes*
 
-This architecture shows you how to set up end-to-end encryption on Amazon Elastic Kubernetes Service (Amazon EKS) with AWS Private CA. . For this example of end-to-end encryption, traffic originates from your client and terminates at an Ingress controller server running inside a sample app. 
+This architecture shows you how to set up end-to-end encryption on Amazon Elastic Kubernetes Service (Amazon EKS) with AWS Private CA. For this example of end-to-end encryption, traffic originates from your client and terminates at an Ingress controller server running inside a sample app. 
 
 ### Connector for SCEP
 
-[AWS Private Certificate Authority (AWS Private CA) Connector for SCEP](https://www.youtube.com/watch?v=sqlyaQqyUnw) (Simple Certificate Enrollment Protocol) offers a streamlined solution for mobile device certificate management. This preview feature integrates seamlessly with popular Mobile Device Management (MDM) solutions to enhance security and simplify certificate deployment for mobile devices.
+[AWS Private Certificate Authority (AWS Private CA) Connector for SCEP](https://www.youtube.com/watch?v=sqlyaQqyUnw) (Simple Certificate Enrollment Protocol) offers a streamlined solution for mobile device certificate management. This feature integrates seamlessly with popular Mobile Device Management (MDM) solutions to enhance security and simplify certificate deployment for mobile devices.
 
 The connector provides several key benefits for organizations managing mobile device certificates. It significantly reduces operational costs and complexity by simplifying the process of securing mobile devices with private certificates. Organizations can leverage a single Certificate Authority with the AWS Private CA connector, eliminating the need for multiple CAs across different use cases, which streamlines certificate management and reduces infrastructure complexity.
 
@@ -457,7 +420,7 @@ AWS Private CA Connector for Active Directory can help you provision certificate
 To integrate AWS Private CA with Active Directory, you can use the AWS Directory Service, which provides a managed Microsoft Active Directory in the AWS Cloud. By creating a directory using AWS Directory Service, you can then configure AWS Private CA to trust the directory and issue certificates to users and devices that are authenticated against the Active Directory. The Connector for AD can be used to issue certificates to domain-joined devices for both on-premise AD environments (using the [Active Directory Connector](https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_ad_connector.html) provided by AWS Directory Services) and AD environments hosted in [AWS Managed Microsoft AD](https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_microsoft_ad.html).
 
 ![Connector for AD](../../images/PCA-AD.png)
-*Figure 11: AWS Private CA Conenctor for Active Directory*
+*Figure 11: AWS Private CA Connector for Active Directory*
 
 This architecture displays the difference between an on-premises ADCS implementation without AWS Private CA, and an implementation using AWS Private CA with the Connector for AD. 
 
@@ -522,4 +485,4 @@ Best practices are recommendations that can help you use AWS Private CA effectiv
 
 ### Blogs
 * [How to manage certificate lifecycles using ACM event-driven workflows](https://aws.amazon.com/blogs/security/how-to-manage-certificate-lifecycles-using-acm-event-driven-workflows/)
-* [How to enforce DNS name constraints in AWS Private cA](https://aws.amazon.com/blogs/security/how-to-enforce-dns-name-constraints-in-aws-private-ca/)
+* [How to enforce DNS name constraints in AWS Private CA](https://aws.amazon.com/blogs/security/how-to-enforce-dns-name-constraints-in-aws-private-ca/)
