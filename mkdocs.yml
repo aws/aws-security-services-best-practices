@@ -45,6 +45,7 @@ nav:
           - Cost considerations: guides/continuum/code-vulnerabilities/cost-considerations.md
           - Quick reference: guides/continuum/code-vulnerabilities/quick-reference.md
       - On-demand penetration testing: guides/security-agent/index.md
+  - AWS IAM Access Analyzer Best Practices: guides/access-analyzer/index.md
   - AWS Security Hub Best Practices: guides/security-hub/index.md
   - AWS Security Hub CSPM Best Practices: guides/security-hub-cspm/index.md
   - Amazon Security Lake Best Practices: guides/security-lake/index.md
