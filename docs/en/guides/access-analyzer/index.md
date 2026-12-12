@@ -34,7 +34,7 @@ This guide is geared towards security practitioners, cloud platform teams, and d
 
 [AWS IAM Access Analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html) guides you toward least privilege by providing tools to set, verify, and refine permissions. It provides access analysis findings, policy checks, and policy generation. When you enable IAM Access Analyzer, you create an analyzer, which regularly checks your accounts or AWS organization for external access, internal access, and unused access.
 
-IAM Access Analyzer uses automated reasoning, a form of mathematical logic, to analyze policies. Instead of matching policies against patterns, it evaluates every possible access path a policy allows, which gives a higher level of assurance than rule-based review.
+For its policy-based analysis (external access, internal access, and policy checks), IAM Access Analyzer uses automated reasoning, a form of mathematical logic. Instead of matching policies against patterns, it evaluates every possible access path a policy allows, which gives a higher level of assurance than rule-based review. Unused access findings are based on recorded access activity.
 
 IAM Access Analyzer capabilities map to three phases of the permissions lifecycle:
 
@@ -54,7 +54,7 @@ Security teams, cloud platform teams, and developers who grant, review, or remov
 
 ## What are the benefits of IAM Access Analyzer?
 
-* **Provable results.** Automated reasoning evaluates all possible access paths, not a sample.
+* **Provable results.** For policy-based analysis, automated reasoning evaluates all possible access paths, not a sample.
 * **Coverage of the full lifecycle.** The same service helps you write policies, check them before deployment, monitor them after deployment, and remove access that is no longer used.
 * **Organization-wide view.** An analyzer created in the management account or a delegated administrator account covers every member account.
 * **Native integrations.** Findings are sent to [AWS Security Hub CSPM](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-securityhub-integration.html) and [Amazon EventBridge](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-eventbridge.html), so you can route them into existing workflows.
@@ -103,20 +103,21 @@ The [unused access analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/ac
 Best practices:
 
 * **Choose the tracking period on purpose.** You can [set a tracking period](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-create-unused.html) from 1 to 365 days. Only IAM entities that have existed for the entire tracking period are analyzed. A long period, such as 365 days, produces fewer findings, and each one is a strong candidate for removal. Shorter periods produce more findings. Start long, build your remediation process, then shorten the period.
-* **Put the tracking period in the analyzer name**, for example `unused-access-365d`, so reviewers know what a finding means without opening the analyzer settings.
-* **Start with one representative account.** Build and test the remediation process there before you scale to the organization.
+* **Change the tracking period on the existing analyzer.** You can update the tracking period of an existing unused access analyzer with `UpdateAnalyzer` instead of deleting and recreating it, which charges again. See [Monitoring and optimizing the cost of the unused access analyzer](https://aws.amazon.com/blogs/security/monitoring-and-optimizing-the-cost-of-the-unused-access-analyzer-in-iam-access-analyzer/).
+* **Pilot remediation in one account.** Filter the organization analyzer's findings by the [Resource Owner Account](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-reference-filter-keys.html) (`resourceOwnerAccount`) instead of creating a second analyzer, which is billed separately. Build and test the remediation process there before you scale to the organization.
 * **Exclude known exceptions.** [Exclude specific accounts](https://aws.amazon.com/blogs/security/customize-the-scope-of-iam-access-analyzer-unused-access-analysis/), or IAM users and roles with specific tags, such as break-glass roles, to reduce noise.
 * **Be careful with unused permissions.** Some permissions are needed but rarely used, such as permissions for a yearly process or a disaster recovery runbook. Confirm with the role owner before removing them.
+* **Know what Security Hub already includes.** Security Hub creates a service-linked unused access analyzer at no additional cost, with a 90-day lookback that you cannot configure. See [Understanding unused access findings in Security Hub](https://docs.aws.amazon.com/securityhub/latest/userguide/unused-access-findings.html). An analyzer that you create is separate and is billed on its own.
 
 ### Internal access analyzer
 
-The [internal access analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-create-internal.html) answers a question the external access analyzer cannot: which IAM roles and users inside your organization or account can access a resource. Use it for resources where access between your own accounts matters, such as an S3 bucket with customer data or a DynamoDB table with financial records. Access that stays inside the organization never produces an external access finding, even when it was not intended.
+The [internal access analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-create-internal.html) answers a question the external access analyzer cannot: which IAM roles and users inside your organization or account can access a resource. Use it for resources where access between your own accounts matters, such as an S3 bucket with customer data or a DynamoDB table with financial records. When the organization is the zone of trust, access that stays inside the organization never produces an external access finding, even when it was not intended.
 
 Best practices:
 
 * **Monitor only critical resources.** Internal access analysis is charged per resource monitored per Region per month, and you choose the resources. Start with a short list of high-risk resources.
 * **Remove unused access first.** Fewer unused roles means fewer principals with access to review, so findings are easier to act on.
-* **Know the limits.** You can create only one organization-level internal access analyzer in an AWS organization, and it cannot generate findings for organizations with more than 70,000 principals (IAM users and roles combined).
+* **Know the limits.** You can create one organization-level internal access analyzer per organization per Region (see [IAM Access Analyzer quotas](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-quotas.html)), and it cannot generate findings for organizations with more than 70,000 principals (IAM users and roles combined).
 
 ## Policy checks and policy generation
 
@@ -164,13 +165,16 @@ Best practices:
 4. Add **policy validation** to the CI/CD pipelines that deploy IAM policies.
 5. Add **custom policy checks** for your highest-risk policy changes.
 
+Policy validation has no additional charge and can be added at any point.
+
 Cleaning up external and unused access first means fewer roles to analyze and fewer findings to review in each later step.
 
 ### Reducing finding noise with archive rules
 
 [Archive rules](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-archive-rules.html) automatically archive new findings that match criteria you define. You can also apply them to existing findings.
 
-* Create archive rules for access you have reviewed and approved, such as a known vendor account, or for roles you cannot change, such as the `AWSReservedSSO_` roles that IAM Identity Center creates.
+* Create archive rules for access you have reviewed and approved, such as a known vendor account.
+* For the `AWSReservedSSO_` roles that IAM Identity Center creates, archive only their external access findings. Their unused access findings show which IAM Identity Center permission sets to tighten, so do not archive them.
 
 ### Prioritizing unused access findings
 
@@ -181,18 +185,21 @@ A first run of the unused access analyzer usually produces many findings. Remedi
 3. Unused roles. Deleting them also lowers the cost of unused access analysis.
 4. Unused permissions on active roles and users. Confirm with the owner first.
 
+For unused permission findings, IAM Access Analyzer can recommend replacement policies. Policy recommendation is not supported for IAM Identity Center roles, for IAM users that are in a user group, or for permissions policies that include `NotAction`. See [Resolving unused permission findings](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-findings-remediate.html).
+
 ### Routing findings
 
 * Use [Amazon EventBridge](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-eventbridge.html) to send new findings to the team that owns the resource, through a ticketing system or chat, or to start automated remediation.
-* Use the [Security Hub CSPM integration](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-securityhub-integration.html) to see IAM Access Analyzer findings next to findings from other security services.
+* Use the [Security Hub CSPM integration](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-securityhub-integration.html) to see IAM Access Analyzer findings next to findings from other security services. Security Hub CSPM receives external and unused access findings. For cross-account access, it shows one external principal at a time, so view IAM Access Analyzer for the full list of external principals.
 * Use consistent role names and tags, such as an application ID, so you can route a finding to its owner without investigation.
 
 ## Cost considerations
 
-External access analysis, policy validation, and policy generation have no additional charge. Internal access analysis, unused access analysis, and custom policy checks are paid features. See [IAM Access Analyzer pricing](https://aws.amazon.com/iam/access-analyzer/pricing/) for current prices.
+External access analysis, policy validation, and policy generation have no additional charge. Internal access analysis, unused access analysis, and custom policy checks are paid features. Each internal access analyzer and each unused access analyzer is billed separately. See [IAM Access Analyzer pricing](https://aws.amazon.com/iam/access-analyzer/pricing/) for current prices.
 
 * **Internal access analyzer** is charged per resource monitored per Region per month. Monitor only critical resources, and remove resources from the analyzer when they no longer need monitoring.
 * **Unused access analyzer** is charged per IAM role or user analyzed per month. Because roles and users are global, one analyzer covers all Regions. Deleting unused roles and users lowers the cost. Excluding accounts or tagged roles you do not need to review also lowers it.
+* **Security Hub unused access analysis** is included with Security Hub at no additional cost, with a fixed 90-day lookback. See [Understanding unused access findings in Security Hub](https://docs.aws.amazon.com/securityhub/latest/userguide/unused-access-findings.html).
 * **Custom policy checks** are charged per API call. Run free policy validation first, and run custom checks only when a policy changes.
 
 ## Resources
