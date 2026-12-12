@@ -50,10 +50,7 @@ IAM Access Analyzer capabilities map to three phases of the permissions lifecycl
 
 ## Who is IAM Access Analyzer for?
 
-* **Security teams** that need continuous visibility into who can access critical resources, and evidence that access reviews happen.
-* **Cloud platform teams** that manage guardrails across an AWS organization and want to verify that sharing stays within the organization.
-* **Developers and DevOps teams** that author IAM policies and want fast, automated feedback in their editor and their CI/CD pipeline.
-* **Compliance and audit teams** that need findings history showing that access was reviewed and remediated.
+Security teams, cloud platform teams, and developers who grant, review, or remove access to AWS resources.
 
 ## What are the benefits of IAM Access Analyzer?
 
@@ -67,7 +64,7 @@ IAM Access Analyzer capabilities map to three phases of the permissions lifecycl
 
 ### Where to enable IAM Access Analyzer
 
-If you use AWS Organizations, [register a delegated administrator](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-settings.html) for IAM Access Analyzer, typically your security tooling account, and create organization-level analyzers there. This keeps day-to-day security work out of the management account and gives one place to review findings for all member accounts.
+If you use AWS Organizations, [register a delegated administrator](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-settings.html) for IAM Access Analyzer. The [AWS Security Reference Architecture](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/security-tooling.html) uses the Security Tooling account as the delegated administrator. Create organization-level analyzers there. This keeps day-to-day security work out of the management account and gives one place to review findings for all member accounts.
 
 The zone of trust determines what counts as a finding:
 
@@ -78,14 +75,14 @@ IAM Access Analyzer uses a service-linked role named `AWSServiceRoleForAccessAna
 
 ### Region considerations
 
-* **External and internal access analyzers are Regional.** You must create them in each Region where you want to monitor resources. Use AWS CloudFormation StackSets or your account baseline tooling to create the external access analyzer in every Region you use, including Regions you do not expect to use. A resource shared in an unmonitored Region produces no finding.
+* **External and internal access analyzers are Regional.** You must create them in each Region where you want to monitor resources.
 * **Unused access analyzers are not Regional.** IAM roles and users are global, so findings do not change based on Region. Create one unused access analyzer per account or organization, not one per Region.
 
 ## Implementation
 
 ### External access analyzer
 
-The external access analyzer reviews resource-based policies and reports resources that are shared with a principal outside your zone of trust, including public access. It analyzes [supported resource types](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-resources.html) such as Amazon S3 buckets, AWS KMS keys, IAM role trust policies, AWS Lambda functions, Amazon SQS queues, and AWS Secrets Manager secrets. Analysis is based on resource-based policies and does not require CloudTrail data events.
+The external access analyzer reviews resource-based policies and reports resources that are shared with a principal outside your zone of trust, including public access. It analyzes [supported resource types](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-resources.html) such as Amazon S3 buckets, AWS KMS keys, IAM role trust policies, AWS Lambda functions, Amazon SQS queues, and AWS Secrets Manager secrets.
 
 Best practices:
 
@@ -125,7 +122,7 @@ Best practices:
 
 ### Policy validation
 
-[Policy validation](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-validation.html) checks a policy against IAM policy grammar and AWS best practices and returns four types of findings: errors, security warnings, general warnings, and suggestions. It runs automatically in the IAM console JSON policy editor and is available through the `ValidatePolicy` API. Policy validation has no additional charge.
+[Policy validation](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-validation.html) checks a policy against IAM policy grammar and AWS best practices and returns four types of findings: errors, security warnings, general warnings, and suggestions. You can use it in the JSON policy editor in the IAM console, the AWS CLI, or the `ValidatePolicy` API. Policy validation has no additional charge.
 
 Best practices:
 
@@ -161,11 +158,11 @@ Best practices:
 
 ### Recommended order of adoption
 
-1. Enable the **external access analyzer** at the organization level, in every Region. Resolve or archive public and unexpected cross-account findings.
-2. Add **policy validation** to the CI/CD pipelines that deploy IAM policies.
-3. Enable the **unused access analyzer** with a long tracking period. Remove unused credentials and roles.
-4. Add **custom policy checks** for your highest-risk policy changes.
-5. Enable the **internal access analyzer** for your most critical resources.
+1. Enable the **external access analyzer** at the organization level, in each Region where you use supported resources. Resolve or archive public and unexpected cross-account findings.
+2. Enable the **unused access analyzer** with a long tracking period. Remove unused credentials and roles.
+3. Enable the **internal access analyzer** for your most critical resources.
+4. Add **policy validation** to the CI/CD pipelines that deploy IAM policies.
+5. Add **custom policy checks** for your highest-risk policy changes.
 
 Cleaning up external and unused access first means fewer roles to analyze and fewer findings to review in each later step.
 
@@ -173,9 +170,7 @@ Cleaning up external and unused access first means fewer roles to analyze and fe
 
 [Archive rules](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-archive-rules.html) automatically archive new findings that match criteria you define. You can also apply them to existing findings.
 
-* Create archive rules for access you have reviewed and approved, such as a known vendor account.
-* Keep each rule narrow, and record why it exists and who approved it.
-* Review archive rules on a schedule. A rule that was right last year may hide access that is no longer needed.
+* Create archive rules for access you have reviewed and approved, such as a known vendor account, or for roles you cannot change, such as the `AWSReservedSSO_` roles that IAM Identity Center creates.
 
 ### Prioritizing unused access findings
 
