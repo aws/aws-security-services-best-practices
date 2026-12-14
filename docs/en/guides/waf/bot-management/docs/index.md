@@ -35,11 +35,13 @@ Use BotControl Common when:
 
 Detecting a bot by name or category is done through a WBA signature or User-Agent (and static/dedicated IPs in many cases).  Bot Control further marks bot requests as verified or unverified.
 
-**Verified:**  
+**Verified:**
+
 - A request has a valid WBA signature  
 - A request has a well known User-Agent plus source IP/reverse DNS.  
 
-**Unverified:**  
+**Unverified:**
+
 - A request has a well known User-Agent but the source IP does not match the well known IP sources for that bot  
 - A request has a well known User-Agent but the bot does not have dedicated/known IPs.  
 

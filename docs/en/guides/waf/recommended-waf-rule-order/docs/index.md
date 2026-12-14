@@ -8,8 +8,9 @@ One of the most important concepts to understand is that actions other than *Cou
 
 
 When a protection pack matches on a rule with a terminating action, rules afterward the terminate are never evaluated.  This means:
-    * Paid rules (Bot Control, Fraud, 3P rules) do not incur usage based costs
-    * Labels from those rules are not added; this is relevant for WAF logs and WAF log filtering.  
+
+* Paid rules (Bot Control, Fraud, 3P rules) do not incur usage based costs
+* Labels from those rules are not added; this is relevant for WAF logs and WAF log filtering.  
 
 Rule order is also critical when using labels from one rule in other.  Labels are only added when a request passes through them.  For exmaple, a custom rule using a label from an AMR must come *AFTER* that AMR, this is common for handling [False Positives](../../operationalizing/docs/index.md#creating-exceptions)
 

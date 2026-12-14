@@ -286,10 +286,12 @@ You configure an AWS Glue Crawler to automatically discover and register partiti
 Always use date/time ranges for queries — both CloudWatch Log Insights and Athena bill based on data scanned ($5/TB scanned). Only keep logs as long as you need them.
 
 If you send WAF logs to S3 using CloudWatch Vended Logs:
+
 - A Glue Crawler is recommended; it is a one-time setup with a <1% cost impact on a WAF logging cost estimate and can significantly reduce total query execution time.
 - Partition projection can be acceptable if you rarely expect to query WAF logs. The trade-off is queries hit more partitions and can result in longer overall query times.
 
 If you send WAF logs to S3 using Amazon Data Firehose:
+
 - If you use a Glue Crawler, per-minute granularity has no meaningful impact on scan cost or pre-work time per query.
 - If you do **not** use a Glue Crawler, hourly granularity reduces the pre-work per query execution to 1/60th.
 - Firehose can be configured to send data every 60 seconds (buffer hint), meaning new WAF logs show up in approximately 1 minute.
