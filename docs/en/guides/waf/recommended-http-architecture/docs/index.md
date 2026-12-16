@@ -89,8 +89,8 @@ There are use cases where either the need for AWS WAF is unclear or the resource
 
 A private Application Load Balancer (ALB) uses VPC subnets that do not have a route to an [internet gateway](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html). In other words, the ALB cannot be reached directly from the Internet.
 
-![](../images/waf-private-alb.png)
-**Figure 2:** Protecting private Application Load Balancers
+![](../../prerequisites/images/waf-private-alb.png)
+**Figure 3:** Protecting private Application Load Balancers
 
 It is uncommon to protect private ALBs with AWS WAF because the risk usually (but not always) does not justify the cost.  Here are a few situations where you might protect private ALBs:
 
@@ -101,8 +101,8 @@ It is uncommon to protect private ALBs with AWS WAF because the risk usually (bu
 
 It is uncommon to protect a CloudFront distribution serving entirely public, static, and cached content (e.g., Amazon S3 buckets) with AWS WAF. This is not a technical limitation, however WAF rules protect against application-layer threats (injection, XSS, credential stuffing) that do not apply when there is no application logic behind the content. Adding WAF to purely static content adds per-request cost without meaningfully reducing risk.
 
-![](../images/waf-cloudfront-s3.png)
-**Figure 3:** Protecting CloudFront distributions with Amazon S3 bucket origins
+![](../../prerequisites/images/waf-cloudfront-s3.png)
+**Figure 4:** Protecting CloudFront distributions with Amazon S3 bucket origins
 
 If you need to prevent users in specific geographic locations from accessing content distributed by CloudFront, you can use native [geographic restrictions](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/georestrictions.html) in CloudFront. If you use the CloudFront geo restriction feature, the feature doesn't forward blocked requests to AWS WAF. If you want to block requests based on geography and other AWS WAF criteria, use the AWS WAF [geographic match statement](https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-geo-match.html) and do not use the CloudFront geo restriction feature.
 
@@ -114,7 +114,7 @@ AWS WAF operates at the HTTP layer (L7) and can only inspect HTTP/HTTPS traffic.
 
 For non-HTTP workloads behind a Network Load Balancer (NLB), AWS WAF Protection Packs cannot be associated directly with the NLB. If the traffic is actually HTTP, consider using an Application Load Balancer (ALB) instead. If you need NLB for static IP addresses but your traffic is HTTP, you can [create an ALB as a target of your NLB](https://aws.amazon.com/blogs/networking-and-content-delivery/application-load-balancer-type-target-group-for-network-load-balancer/) and protect the ALB with AWS WAF. By default, NLB preserves the client IP of traffic sent to ALB targets, which is important for IP-based AWS WAF rules to work properly.
 
-![](../images/waf-nlb.png)
-**Figure 4:** Using ALB with AWS WAF behind an NLB
+![](../../prerequisites/images/waf-nlb.png)
+**Figure 5:** Using ALB with AWS WAF behind an NLB
 
 For non-HTTP workloads, consider other AWS security services such as [AWS Shield Advanced](https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html) for DDoS protection, [VPC security groups](https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html), and [AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html) for network-level filtering.
