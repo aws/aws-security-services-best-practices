@@ -13,30 +13,30 @@ This guide is geared towards security practitioners who are responsible for moni
 * [What is Security Hub](#what-is-security-hub)
 * [What are the benefits of enabling Security Hub](#what-are-the-benefits-of-enabling-security-hub)
 * [Getting started](#getting-started)
-    * [Deployment](#deployment)
-    * [Region considerations](#region-considerations)
+  * [Deployment](#deployment)
+  * [Region considerations](#region-considerations)
 * [Implementation](#implementation)
-    * [Configuration](#configuration)
-    * [Essential capabilities](#essential-capabilities)
-    * [Threat analytics plan](#threat-analytics-plan)
-    * [Network Scanning](#network-scanning)
-    * [Security Hub Extended](#security-hub-extended)
+  * [Configuration](#configuration)
+  * [Essential capabilities](#essential-capabilities)
+  * [Threat analytics plan](#threat-analytics-plan)
+  * [Network Scanning](#network-scanning)
+  * [Security Hub Extended](#security-hub-extended)
 * [Operationalize Security Hub findings](#operationalize-security-hub-findings)
-    * [Investigate critical risks](#investigate-critical-risks)
-    * [Understanding attack paths](#understanding-attack-paths)
-    * [Analyzing traits and signals](#analyzing-traits-and-signals)
-    * [Resource investigation](#resource-investigation)
-    * [AI inventory](#ai-inventory)
-    * [Automated response and remediation](#automated-response-and-remediation)
-    * [Monitoring and trending](#monitoring-and-trending)
-    * [Automation](#automation)
-    * [3rd party integrations](#3rd-party-integrations)
-    * [Multi-cloud coverage](#multi-cloud-coverage)
+  * [Investigate critical risks](#investigate-critical-risks)
+  * [Understanding attack paths](#understanding-attack-paths)
+  * [Analyzing traits and signals](#analyzing-traits-and-signals)
+  * [Resource investigation](#resource-investigation)
+  * [AI inventory](#ai-inventory)
+  * [Automated response and remediation](#automated-response-and-remediation)
+  * [Monitoring and trending](#monitoring-and-trending)
+  * [Automation](#automation)
+  * [3rd party integrations](#3rd-party-integrations)
+  * [Multi-cloud coverage](#multi-cloud-coverage)
 * [Cost considerations](#cost-considerations)
-    * [Understanding the pricing model](#understanding-the-pricing-model)
-    * [Comparing individual service and Security Hub pricing](#comparing-individual-service-and-security-hub-pricing)
-    * [Monitoring usage after enablement](#monitoring-usage-after-enablement)
-    * [Cost optimization strategies](#cost-optimization-strategies)
+  * [Understanding the pricing model](#understanding-the-pricing-model)
+  * [Comparing individual service and Security Hub pricing](#comparing-individual-service-and-security-hub-pricing)
+  * [Monitoring usage after enablement](#monitoring-usage-after-enablement)
+  * [Cost optimization strategies](#cost-optimization-strategies)
 * [Resources](#resources)
 
 ## What is Security Hub?
@@ -1799,11 +1799,11 @@ To update the re-scan configuration for ECR, Navigate to the Amazon inspector co
 
 * **Eliminate Redundant Finding Aggregation in Security Hub CSPM** - Customers previously using Security Hub CSPM may have configured finding aggregation at the CSPM level to consolidate security findings across AWS services and security tools. Since Security Hub now handles finding aggregation centrally, customers no longer need to maintain separate aggregation configurations at the CSPM level. This eliminates redundant processing and associated costs. It is important to understand the current Security Hub CSPM downstream integrations such as SIEM tools, ticketing platforms, security orchestration tools, compliance dashboards and impact of disabling these integration. Consider disabling the ingestion of AWS Security Service findings such as Amazon Guardduty (Threat Analytics), Amazon Inspector and Amazon Macie since the findings from these services are automatically ingested into Security Hub. Refer to the checklist below for before disabling integrations:
      
-    * **Audit Existing Integrations:** Document all systems currently consuming findings from CSPM aggregation
-    * **Identify Dependencies:** Determine which integrations rely specifically on CSPM aggregation vs. Security Hub's central aggregation
-    * **Plan Migration Path:** For affected integrations, reconfigure them to consume findings from Security Hub's central aggregation instead
-    * **Test Updated Integration:** Validate that all downstream systems continue receiving findings after the change
-    * **Communicate changes:** Notify security operations and integration owners about the architectural changes
+  * **Audit Existing Integrations:** Document all systems currently consuming findings from CSPM aggregation
+  * **Identify Dependencies:** Determine which integrations rely specifically on CSPM aggregation vs. Security Hub's central aggregation
+  * **Plan Migration Path:** For affected integrations, reconfigure them to consume findings from Security Hub's central aggregation instead
+  * **Test Updated Integration:** Validate that all downstream systems continue receiving findings after the change
+  * **Communicate changes:** Notify security operations and integration owners about the architectural changes
 
 * **Match Coverage to Account Purpose** - Use configuration policies to apply different capability levels to different account types, enabling full capabilities for production accounts while limiting development and sandbox accounts to essential capabilities. Accounts where you do not enable Security Hub continue to be billed under individual service pricing for GuardDuty, Inspector, and Security Hub CSPM, which means a mixed estate is a supported end state rather than a migration you have to finish all at once. Use the 30-day free trial to evaluate real costs before you commit organization wide.
 

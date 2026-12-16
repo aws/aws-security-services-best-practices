@@ -34,8 +34,8 @@ By implementing Route 53 Resolver DNS Firewall, organizations can significantly 
 ### Leverage DNS Firewall Advanced Rule Groups
 
 * Implement DNS Firewall Advanced rule groups to protect against:
-    * DNS tunneling
-    * Domain Generation Algorithms
+  * DNS tunneling
+  * Domain Generation Algorithms
 
 [Reference: DNS Firewall Advanced Features](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/firewall-advanced.html)
 
@@ -43,9 +43,9 @@ By implementing Route 53 Resolver DNS Firewall, organizations can significantly 
 ### Centralize Management with AWS Firewall Manager
 
 * Use AWS Firewall Manager to:
-    * Deploy DNS Firewall rules consistently across your organization
-    * Automatically protect new VPCs as they are created
-    * Centrally manage rules across accounts
+  * Deploy DNS Firewall rules consistently across your organization
+  * Automatically protect new VPCs as they are created
+  * Centrally manage rules across accounts
 
 [Firewall Manager Documentation](https://docs.aws.amazon.com/waf/latest/developerguide/getting-started-fms-dns-firewall.html)
 
@@ -53,10 +53,10 @@ By implementing Route 53 Resolver DNS Firewall, organizations can significantly 
 ### Enable and Configure DNS Query Logging
 
 * Enable DNS query logging for:
-    * Security investigation and threat hunting
-    * Traffic pattern analysis
-    * Configure logging to Amazon CloudWatch Logs or S3
-    * Set up appropriate log retention policies
+  * Security investigation and threat hunting
+  * Traffic pattern analysis
+  * Configure logging to Amazon CloudWatch Logs or S3
+  * Set up appropriate log retention policies
 
 [Reference: DNS Query Logging Configuration](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/firewall-resolver-query-logs-configuring.html)
 

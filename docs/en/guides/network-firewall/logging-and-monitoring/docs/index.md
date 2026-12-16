@@ -350,9 +350,9 @@ The analyzer queries CloudWatch Logs to aggregate hit counts by signature ID (SI
 
 * **Health score** - An overall rule group health score (0-100) based on the ratio of active vs unused rules, with priority recommendations ranked by impact
 * **Unused rule detection** - Rules with zero hits, separated into three confidence levels:
-    * *Confirmed unused* - Rules deployed for 14+ days (configurable) with no matches (safe to remove)
-    * *Recently deployed* - Rules less than 14 days old (configurable) with no matches (too new to judge)
-    * *Unknown age* - Rules without deployment date information (manual review recommended)
+  * *Confirmed unused* - Rules deployed for 14+ days (configurable) with no matches (safe to remove)
+  * *Recently deployed* - Rules less than 14 days old (configurable) with no matches (too new to judge)
+  * *Unknown age* - Rules without deployment date information (manual review recommended)
 * **Low-frequency rules** - Rules with fewer than 10 hits in the analysis period, color-coded by staleness (days since last hit). These may indicate rules shadowed by earlier rules in strict evaluation order.
 * **Rule effectiveness (Pareto analysis)** - Identifies which rules handle the majority of your traffic. Flags rules handling more than 10-30% of total traffic as potentially overly-broad, with recommendations to split them into more specific rules for better visibility.
 * **Efficiency tiers** - Visual distribution of rules across usage tiers (Critical, High, Medium, Low, Unused) with health benchmarks

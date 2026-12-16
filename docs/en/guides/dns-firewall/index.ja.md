@@ -34,8 +34,8 @@ Route 53 Resolver DNS Firewall を導入することで、組織のセキュリ�
 ### DNS Firewall Advanced ルールグループの活用
 
 * DNS Firewall Advanced ルールグループを実装して、以下の脅威から保護してください:
-    * DNS トンネリング
-    * ドメイン生成アルゴリズム（DGA）
+  * DNS トンネリング
+  * ドメイン生成アルゴリズム（DGA）
 
 [参考: DNS Firewall Advanced の機能](https://docs.aws.amazon.com/ja_jp/Route53/latest/DeveloperGuide/firewall-advanced.html)
 
@@ -43,9 +43,9 @@ Route 53 Resolver DNS Firewall を導入することで、組織のセキュリ�
 ### AWS Firewall Manager による一元管理
 
 * AWS Firewall Manager を使用して、以下を実現してください:
-    * 組織全体で DNS Firewall ルールを一貫してデプロイ
-    * 新しい VPC の作成時に自動的に保護を適用
-    * アカウント間でルールを一元管理
+  * 組織全体で DNS Firewall ルールを一貫してデプロイ
+  * 新しい VPC の作成時に自動的に保護を適用
+  * アカウント間でルールを一元管理
 
 [Firewall Manager のドキュメント](https://docs.aws.amazon.com/ja_jp/waf/latest/developerguide/getting-started-fms-dns-firewall.html)
 
@@ -53,10 +53,10 @@ Route 53 Resolver DNS Firewall を導入することで、組織のセキュリ�
 ### DNS クエリログの有効化と設定
 
 * 以下の目的で DNS クエリログを有効にしてください:
-    * セキュリティ調査と脅威ハンティング
-    * トラフィックパターンの分析
-    * Amazon CloudWatch Logs または S3 へのログ出力の設定
-    * 適切なログ保持ポリシーの設定
+  * セキュリティ調査と脅威ハンティング
+  * トラフィックパターンの分析
+  * Amazon CloudWatch Logs または S3 へのログ出力の設定
+  * 適切なログ保持ポリシーの設定
 
 [参考: DNS クエリログの設定](https://docs.aws.amazon.com/ja_jp/Route53/latest/DeveloperGuide/firewall-resolver-query-logs-configuring.html)
 
