@@ -1,0 +1,918 @@
+
+<!doctype html>
+<html lang="ja" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="AWS">
+      
+      
+        <link rel="canonical" href="https://aws.github.io/aws-security-services-best-practices/ja/guides/continuum/code-vulnerabilities/validate-other-scanners/">
+      
+      
+      
+      
+        
+          <link rel="alternate" href="../../../../../guides/continuum/code-vulnerabilities/validate-other-scanners/" hreflang="en">
+        
+          <link rel="alternate" href="../../../../../ko/guides/continuum/code-vulnerabilities/validate-other-scanners/" hreflang="ko">
+        
+          <link rel="alternate" href="./" hreflang="ja">
+        
+      
+      
+      <link rel="icon" href="../../../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Validate findings from other scanners - AWS Security Services Best Practices</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../../stylesheets/expandable-table.css">
+    
+    <script>__md_scope=new URL("../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+
+<script>
+  (function(n,i,v,r,s,c,x,z){x=window.AwsRumClient={q:[],n:n,i:i,v:v,r:r,c:c};window[n]=function(c,p){x.q.push({c:c,p:p});};z=document.createElement('script');z.async=true;z.src=s;document.head.insertBefore(z,document.head.getElementsByTagName('script')[0]);})(
+    'cwr',
+    'de3746ff-7a70-4809-9b1e-3a49496628c6',
+    '1.0.0',
+    'us-east-1',
+    'https://client.rum.us-east-1.amazonaws.com/1.15.0/cwr.js',
+    {
+      sessionSampleRate: 1,
+      guestRoleArn: "arn:aws:iam::655298983051:role/RUM-Monitor-us-east-1-655298983051-6113407803071-Unauth",
+      identityPoolId: "us-east-1:1d4fcb9f-2a3b-478f-b13a-a7019ac15d61",
+      endpoint: "https://dataplane.rum.us-east-1.amazonaws.com",
+      telemetries: ["performance","errors","http"],
+      allowCookies: false,
+      enableXRay: false
+    }
+  );
+</script>
+
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#validate-findings-from-other-scanners" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../../../../" title="AWS Security Services Best Practices" class="md-header__button md-logo" aria-label="AWS Security Services Best Practices" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AWS Security Services Best Practices
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Validate findings from other scanners
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="言語切り替え">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../../../guides/continuum/code-vulnerabilities/validate-other-scanners/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../../../ko/guides/continuum/code-vulnerabilities/validate-other-scanners/" hreflang="ko" class="md-select__link">
+              한국어
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="ja" class="md-select__link">
+              日本語
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/aws/aws-security-services-best-practices" title="リポジトリへ" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    aws/aws-security-services-best-practices
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../../" title="AWS Security Services Best Practices" class="md-nav__button md-logo" aria-label="AWS Security Services Best Practices" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    AWS Security Services Best Practices
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/aws/aws-security-services-best-practices" title="リポジトリへ" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    aws/aws-security-services-best-practices
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../network-firewall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS Network Firewall ベストプラクティス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../dns-firewall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Amazon Route 53 Resolver DNS Firewall ベストプラクティス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#when-it-helps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When it helps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#before-you-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before you start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#supported-ocsf-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported OCSF classes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#required-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Required fields
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#walk-through-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Walk through it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#submit-one-finding-from-the-console" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Submit one finding from the console
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#an-example-sarif-to-continuum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An example: SARIF to Continuum
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="An example: SARIF to Continuum">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-happened-when-we-ran-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What happened when we ran it
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-to-expect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What to expect
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-a-submission-is-rejected-or-stalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If a submission is rejected or stalls
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="validate-findings-from-other-scanners">Validate findings from other scanners</h1>
+<p>You can send the findings that your other security tools produce to Continuum for code vulnerabilities. Continuum checks each one against your code, confirms or discards it, rates it with your deployment context, and writes a patch for the ones it confirms. Your other tools keep running. Continuum gives their output a second opinion.</p>
+<div class="admonition tip">
+<p class="admonition-title">Best practice</p>
+<p>Use this to shrink the queue of a tool you already trust, not to replace it. In our testing, Continuum added little detection beyond its own scan. The value was in checking findings, re-rating them, and producing tested patches. Start with a small sample from one tool before you automate a feed.</p>
+</div>
+<h2 id="when-it-helps">When it helps</h2>
+<ul>
+<li>A scanner produces more findings than your team can triage, and you want to know which are real.</li>
+<li>You run several tools, and the same flaw appears in each. Continuum folds findings about the same flaw into one issue and one patch.</li>
+<li>You want a rating based on where the code runs, and a patch to review, for findings that come from another tool.</li>
+</ul>
+<p>It does not fit runtime findings, such as an alert about live traffic, or a finding that has no location in your source code.</p>
+<h2 id="before-you-start">Before you start</h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An environment that has completed at least one scan</td>
+<td>Continuum checks each finding against the code in the latest successful build. A finding waits in <code>SUBMITTED</code> until a successful build contains its file.</td>
+</tr>
+<tr>
+<td>The file path as it appears in the scanned source</td>
+<td>With several repositories in one environment, start the path with the repository name.</td>
+</tr>
+<tr>
+<td>Permission for <code>continuum:CreateCodeFinding</code></td>
+<td>The caller submits findings.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="supported-ocsf-classes">Supported OCSF classes</h2>
+<p>Continuum accepts findings in the <a href="https://schema.ocsf.io/">Open Cybersecurity Schema Framework</a> (OCSF), as JSON, up to 256 KB each.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th><code>class_uid</code></th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vulnerability Finding</td>
+<td><code>2002</code></td>
+<td>The usual choice for SAST output.</td>
+</tr>
+<tr>
+<td>Application Security Posture Finding</td>
+<td><code>2007</code></td>
+<td>Accepted with the same required fields.</td>
+</tr>
+</tbody>
+</table>
+<p>Any other class is rejected with <code>unsupported finding class_uid</code>. This includes Detection Finding (<code>2004</code>), which describes runtime activity and not code.</p>
+<h2 id="required-fields">Required fields</h2>
+<p>These are the fields that validation required in our tests. A document that misses one is rejected, and the response lists each field that failed.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>activity_id</code>, <code>category_uid</code>, <code>class_uid</code>, <code>type_uid</code></td>
+<td>Use <code>1</code>, <code>2</code>, the class (<code>2002</code> or <code>2007</code>), and the class number times 100 plus 1 (<code>200201</code> or <code>200701</code>).</td>
+</tr>
+<tr>
+<td><code>severity_id</code></td>
+<td>A number. The examples use 4 for High. Continuum rates the issue itself, so this is the sender's view.</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>Milliseconds since the epoch.</td>
+</tr>
+<tr>
+<td><code>metadata.version</code> and <code>metadata.product.name</code></td>
+<td>The tool and the OCSF version. Our examples use <code>1.9.0</code>. The tool name appears in the <strong>source</strong> column of the Findings view.</td>
+</tr>
+<tr>
+<td><code>finding_info.uid</code></td>
+<td>A stable ID that you create.</td>
+</tr>
+<tr>
+<td><code>cloud.provider</code></td>
+<td>Required by the schema. Use <code>AWS</code>.</td>
+</tr>
+<tr>
+<td><code>osint</code></td>
+<td>Required by the schema. Use an empty list.</td>
+</tr>
+<tr>
+<td><code>vulnerabilities[0].affected_code[0].file</code></td>
+<td><code>name</code> and <code>type_id</code> are required. Include <code>path</code> so Continuum can find the file.</td>
+</tr>
+<tr>
+<td><code>vulnerabilities[0].cwe</code> <strong>or</strong> <code>cve</code></td>
+<td>Exactly one of the two. A finding with both, or with neither, is rejected.</td>
+</tr>
+</tbody>
+</table>
+<p><code>finding_info.title</code>, <code>finding_info.desc</code>, the vulnerability <code>title</code>, <code>start_line</code>, and <code>end_line</code> are optional in our tests. Include them anyway, because they give Continuum a better starting point.</p>
+<h2 id="walk-through-it">Walk through it</h2>
+<ol>
+<li><strong>Run a scan first.</strong> Open the environment and check on the <strong>Scans</strong> tab that the latest scan succeeded.</li>
+<li><strong>Map your tool's output to OCSF.</strong> For a SARIF file, the usual mapping is: rule ID to <code>vulnerabilities[0].title</code>, the rule's short description to <code>finding_info.title</code>, the message to <code>finding_info.desc</code>, the file URI to <code>affected_code[0].file.path</code>, the region to <code>start_line</code> and <code>end_line</code>, and the rule's CWE tag to <code>cwe.uid</code>.</li>
+<li>
+<p><strong>Submit each finding.</strong> Save the document as <code>finding.json</code> and run the following command. A <code>--client-token</code> makes a retry safe: the same token returns the same finding.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>aws<span class="w"> </span>continuum<span class="w"> </span>create-code-finding<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--environment-id<span class="w"> </span>&lt;ENVIRONMENT-ID&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--client-token<span class="w"> </span>&lt;UNIQUE-TOKEN&gt;<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>--ocsf-document<span class="w"> </span>file://finding.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--region<span class="w"> </span>&lt;REGION&gt;
+</code></pre></div>
+</li>
+<li>
+<p><strong>Follow the status.</strong> A finding moves from <code>SUBMITTED</code> to <code>VALIDATING</code> and ends as <code>CONFIRMED</code> or <code>DISCARDED</code>. In the console, a discarded finding shows as <strong>Not actionable</strong>. Check the status with <code>aws continuum get-code-finding</code>, or open the environment's <strong>Findings</strong> tab and use the <strong>Submitted by you</strong> filter.</p>
+<p><img alt="The Findings tab filtered to findings you submitted, showing one Confirmed and one Not actionable" src="../../../../../images/continuum/validate-findings-list.png" /></p>
+</li>
+<li>
+<p><strong>Read the result.</strong> A confirmed finding becomes an issue with its own severity, evidence, and patch. A finding that is not actionable keeps a one-line status message. Open the finding and choose its lifecycle status to read it.</p>
+</li>
+</ol>
+<h2 id="submit-one-finding-from-the-console">Submit one finding from the console</h2>
+<p>For a single finding, choose <strong>Create custom finding</strong> on the environment's <strong>Findings</strong> tab. The <strong>Form</strong> tab asks for a title, a severity, an identifier (a CWE or a CVE), and the file path, with an optional description. For a build with several repositories, start the path with the repository name. The <strong>JSON</strong> tab accepts a full OCSF document.</p>
+<p><img alt="The Create custom finding form with title, severity, identifier, file path, and description" src="../../../../../images/continuum/validate-create-custom-finding.png" /></p>
+<p>The form says what happens if no build matches: the finding stays <code>Submitted</code>, and a later successful build can discard it if no repository matches the file path.</p>
+<h2 id="an-example-sarif-to-continuum">An example: SARIF to Continuum</h2>
+<p>The script below reads a SARIF file, builds one OCSF document for each result, and submits it. It skips a result that has no CWE tag, because Continuum needs a CWE or a CVE. Run it with <code>--dry-run</code> first to print the documents.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">time</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">boto3</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">SEVERITY_ID</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"note"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"warning"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="mi">4</span><span class="p">}</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">to_ocsf</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">rule</span><span class="p">,</span> <span class="n">tool</span><span class="p">):</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">loc</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"locations"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">"physicalLocation"</span><span class="p">]</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">path</span><span class="p">,</span> <span class="n">region</span> <span class="o">=</span> <span class="n">loc</span><span class="p">[</span><span class="s2">"artifactLocation"</span><span class="p">][</span><span class="s2">"uri"</span><span class="p">],</span> <span class="n">loc</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"region"</span><span class="p">,</span> <span class="p">{})</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">cwe</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">t</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">rule</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"properties"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tags"</span><span class="p">,</span> <span class="p">[])</span> <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"CWE-"</span><span class="p">)),</span> <span class="kc">None</span><span class="p">)</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="k">if</span> <span class="n">cwe</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'ruleId'</span><span class="p">]</span><span class="si">}</span><span class="s2">: no CWE tag"</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">uid</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tool</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'ruleId'</span><span class="p">]</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">region</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'startLine'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">32</span><span class="p">]</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="k">return</span> <span class="p">{</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="s2">"activity_id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"category_uid"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"class_uid"</span><span class="p">:</span> <span class="mi">2002</span><span class="p">,</span> <span class="s2">"type_uid"</span><span class="p">:</span> <span class="mi">200201</span><span class="p">,</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>        <span class="s2">"severity_id"</span><span class="p">:</span> <span class="n">SEVERITY_ID</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"level"</span><span class="p">,</span> <span class="s2">"warning"</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="s2">"time"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">),</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>        <span class="s2">"metadata"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"version"</span><span class="p">:</span> <span class="s2">"1.9.0"</span><span class="p">,</span> <span class="s2">"product"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">tool</span><span class="p">,</span> <span class="s2">"vendor_name"</span><span class="p">:</span> <span class="n">tool</span><span class="p">}},</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="s2">"finding_info"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"uid"</span><span class="p">:</span> <span class="n">uid</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">:</span> <span class="n">rule</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"shortDescription"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"text"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"ruleId"</span><span class="p">]),</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>                         <span class="s2">"desc"</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="s2">"message"</span><span class="p">][</span><span class="s2">"text"</span><span class="p">]},</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>        <span class="s2">"cloud"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"provider"</span><span class="p">:</span> <span class="s2">"AWS"</span><span class="p">},</span> <span class="s2">"osint"</span><span class="p">:</span> <span class="p">[],</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>        <span class="s2">"vulnerabilities"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"title"</span><span class="p">:</span> <span class="n">result</span><span class="p">[</span><span class="s2">"ruleId"</span><span class="p">],</span> <span class="s2">"cwe"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"uid"</span><span class="p">:</span> <span class="n">cwe</span><span class="p">},</span> <span class="s2">"affected_code"</span><span class="p">:</span> <span class="p">[{</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>            <span class="s2">"file"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"type_id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>            <span class="s2">"start_line"</span><span class="p">:</span> <span class="n">region</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"startLine"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">"end_line"</span><span class="p">:</span> <span class="n">region</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"endLine"</span><span class="p">,</span> <span class="n">region</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"startLine"</span><span class="p">,</span> <span class="mi">1</span><span class="p">))}]}],</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>    <span class="p">}</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="n">sarif_path</span><span class="p">,</span> <span class="n">environment_id</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="n">client</span> <span class="o">=</span> <span class="n">boto3</span><span class="o">.</span><span class="n">client</span><span class="p">(</span><span class="s2">"continuum"</span><span class="p">)</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="n">sarif_path</span><span class="p">))[</span><span class="s2">"runs"</span><span class="p">]:</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>    <span class="n">tool</span> <span class="o">=</span> <span class="n">run</span><span class="p">[</span><span class="s2">"tool"</span><span class="p">][</span><span class="s2">"driver"</span><span class="p">][</span><span class="s2">"name"</span><span class="p">]</span>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>    <span class="n">rules</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]:</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">run</span><span class="p">[</span><span class="s2">"tool"</span><span class="p">][</span><span class="s2">"driver"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rules"</span><span class="p">,</span> <span class="p">[])}</span>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>    <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">run</span><span class="p">[</span><span class="s2">"results"</span><span class="p">]:</span>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>        <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>            <span class="n">doc</span> <span class="o">=</span> <span class="n">to_ocsf</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">rules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"ruleId"</span><span class="p">],</span> <span class="p">{}),</span> <span class="n">tool</span><span class="p">)</span>
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>            <span class="nb">print</span><span class="p">(</span><span class="s2">"skipped:"</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
+<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>            <span class="k">continue</span>
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>        <span class="k">if</span> <span class="s2">"--dry-run"</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">:</span>
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>            <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>            <span class="k">continue</span>
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>        <span class="n">out</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">create_code_finding</span><span class="p">(</span><span class="n">environmentId</span><span class="o">=</span><span class="n">environment_id</span><span class="p">,</span> <span class="n">ocsfDocument</span><span class="o">=</span><span class="n">doc</span><span class="p">,</span>
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>                                         <span class="n">clientToken</span><span class="o">=</span><span class="n">doc</span><span class="p">[</span><span class="s2">"finding_info"</span><span class="p">][</span><span class="s2">"uid"</span><span class="p">])</span>
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>        <span class="nb">print</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"findingId"</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="s2">"status"</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="s2">"title"</span><span class="p">])</span>
+</code></pre></div>
+<h3 id="what-happened-when-we-ran-it">What happened when we ran it</h3>
+<p>We sent three findings to a test environment that had a completed scan, two from a hand-written document and the SARIF file above. The test code contains a command injection in an admin console and no SQL injection in the file we named.</p>
+<table>
+<thead>
+<tr>
+<th>Finding sent</th>
+<th>Sent as</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command injection in the diagnostics handler, from one tool</td>
+<td>High</td>
+<td>Confirmed, issue rated High</td>
+</tr>
+<tr>
+<td>Command injection in the same handler, from a second tool</td>
+<td>High</td>
+<td>Confirmed, folded into the same issue, which now lists both findings</td>
+</tr>
+<tr>
+<td>SQL injection in a file that has none</td>
+<td>High</td>
+<td>Discarded: "does not describe a security vulnerability in the code at the location it names"</td>
+</tr>
+</tbody>
+</table>
+<p>The first two findings waited in <code>SUBMITTED</code> until a new scan finished building the environment's source. After that, validation took a few minutes for each.</p>
+<p>The issue that the two confirmed findings created is rated High, and its <strong>Contributing findings</strong> list shows both, one from each tool.</p>
+<p><img alt="The issue overview with a High severity from likelihood and impact" src="../../../../../images/continuum/validate-issue-overview.png" /></p>
+<p><img alt="The issue's contributing findings, one from each tool" src="../../../../../images/continuum/validate-contributing-findings.png" /></p>
+<p>The discarded finding opens with the reason in its lifecycle status details.</p>
+<p><img alt="A Not actionable finding with the lifecycle status message that says it does not describe a vulnerability at that location" src="../../../../../images/continuum/validate-not-actionable-detail.png" /></p>
+<h2 id="what-to-expect">What to expect</h2>
+<p>These results come from our own testing on deliberately vulnerable applications. They are not documented behavior, and yours will differ.</p>
+<table>
+<thead>
+<tr>
+<th>Tool type</th>
+<th>Findings sent</th>
+<th>Confirmed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open-source SAST</td>
+<td>12</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Commercial SAST (from exported results)</td>
+<td>17</td>
+<td>16</td>
+</tr>
+<tr>
+<td>LLM-based scanner</td>
+<td>16</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Amazon Inspector code findings</td>
+<td>140</td>
+<td>126</td>
+</tr>
+<tr>
+<td>Dependency scanner</td>
+<td>70</td>
+<td>29</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Severity often comes back lower.</strong> Continuum rates each issue from its own analysis and your deployment context. Most of the Inspector code findings it confirmed were rated Low.</li>
+<li><strong>Package findings need the right line.</strong> Dependency findings reported at line 1 of a manifest were nearly all discarded. Findings that pointed at the line declaring the package were nearly all confirmed. Map each package finding to the line that declares it.</li>
+<li><strong>Findings about the same flaw fold together.</strong> Two tools that report the same line produced one issue and one patch.</li>
+<li><strong>A discard has one line of explanation.</strong> There is no per-finding rationale.</li>
+</ul>
+<h2 id="if-a-submission-is-rejected-or-stalls">If a submission is rejected or stalls</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ValidationException</code> that says the document violates the OCSF schema</td>
+<td>A required field is missing or malformed. The response lists each field that failed.</td>
+</tr>
+<tr>
+<td><code>unsupported finding class_uid</code></td>
+<td>Use class <code>2002</code> or <code>2007</code>.</td>
+</tr>
+<tr>
+<td>The finding stays <code>SUBMITTED</code> with a message about waiting for a successful build</td>
+<td>The environment has no successful build that contains the file. Run a scan, and check the path.</td>
+</tr>
+<tr>
+<td><strong>Not actionable</strong> with the reason <code>SOURCE_REPO_NOT_FOUND</code> (status <code>DISCARDED</code>)</td>
+<td>The finding's repository is not in the environment. Check the path prefix.</td>
+</tr>
+<tr>
+<td><strong>Not actionable</strong> because the file was not in the latest build</td>
+<td>The file is excluded or does not exist in the scanned source. See <a href="../setup/#2-check-source-eligibility">source eligibility</a>.</td>
+</tr>
+<tr>
+<td><strong>Not actionable</strong> because it does not describe a vulnerability at that location</td>
+<td>Continuum read the code and did not find the weakness. Review the finding in your tool.</td>
+</tr>
+<tr>
+<td><strong>Not actionable</strong> for text aimed at the reviewer</td>
+<td>Do not put verdicts such as "confirmed" or "verified" in the description. Describe only the weakness.</td>
+</tr>
+</tbody>
+</table>
+<p>Continue to the <a href="../quick-reference/">quick reference</a>.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; Amazon 2023
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../..", "features": ["tabs", "content.code.copy", "announce.dismiss", "header.autohide"], "search": "../../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": null}</script>
+    
+    
+      <script src="../../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../../../javascripts/expandable-table.js"></script>
+      
+    
+  </body>
+</html>
