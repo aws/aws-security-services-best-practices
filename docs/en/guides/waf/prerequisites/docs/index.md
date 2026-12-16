@@ -43,7 +43,8 @@ WCU is also used when determining AWS WAF request based costs; standard WAF cost
 ### WAF Labels
 When a WAF rule matches, that rule can add one or more labels. When a rule adds a label but does not terminate the request (i.e. action = *COUNT*), these labels can be referenced by other rules such as AND/OR statements or scope down statements.  Amazon Managed Rules always add one or more label when a rule matches. Custom rules can but do not need to attach labels when a rule matches. By default, WAF labels are only available for a reqeust being evaluated by WAF and are a part of your WAF log.  YOur application will *not* receive WAF labels unless you configure a custom WAF rule to inject them as a header.
 
-Labels are used to:  
+Labels are used to:
+
 * Handle False positives  
 * Simplify logic (e.g. if A, or B, or C, or D)  
 * Filter WAF logs send to a configured logging destination  

@@ -72,7 +72,9 @@ WAF tokens are scoped by default to the hostname that issued the Challenge or Ca
 [Token domain configuration](https://docs.aws.amazon.com/waf/latest/developerguide/waf-tokens-domains.html) allows you to specify additional hostnames or a domain suffix that the WAF token should be considered valid for. In this example, configuring a token domain of either:
 
 - `www.example.com`, `api.example.com`
+
 or
+
 - `example.com`
 
 means the first Challenge still occurs, but the token acquired is valid for any hostname under `example.com`. This avoids re-challenges and re-captchas, the corresponding latency, additional cost, and — in the case of Captcha — unnecessary user friction. This is especially common in architectures where a frontend subdomain and an API subdomain are both protected by the same WAF protection pack.

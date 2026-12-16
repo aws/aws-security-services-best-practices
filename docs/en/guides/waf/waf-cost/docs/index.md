@@ -4,13 +4,14 @@ AWS WAF has three core costs plus specific paid premium features and managed rul
 
 To best explain WAF costs, this document will use a **core scenario** starting with just standard WAF costs.  For each section for a paid premium feature or managaed rule, it provides examples of that feature as well as incorporating that feature into the **core scenario**.  
 
-**Core scenario**  
-One (1) Protection pack   
-Five (5) custom rules included in the Protection Pack  
-Amazon Managed Rules included in the protection pack:  
-  - Common Rule Set (CRS)  
-  - Known Bad Inputs (KBI)  
-Ten million (10,000,000) requests  
+**Core scenario**
+
+- One (1) Protection pack
+- Five (5) custom rules included in the Protection Pack
+- Amazon Managed Rules included in the protection pack:
+  - Common Rule Set (CRS)
+  - Known Bad Inputs (KBI)
+- Ten million (10,000,000) requests
 
 ## Cost Dimensions
 
@@ -423,13 +424,15 @@ WAF logging is not billed directly as part of the WAF service but represents an 
 3) **Misc:**  There are some additional costs, we cover what these are however they are rarely meaningful (less than 1% of of log delivery/storage costs)  
 
 
-A WAF log size varies based on what rules are in the protection pack as well as the request itself.  To help you quantify/estimate your own WAF logging costs, below are some useful min/max waf log sizes:  
+A WAF log size varies based on what rules are in the protection pack as well as the request itself.  To help you quantify/estimate your own WAF logging costs, below are some useful min/max waf log sizes:
+
 - A protection pack with 0 rules and trivial URI, headers, etc results in a ~1.4 KB WAF log item.  
 - A [recommended protection pack](../../aws-managed-rules/docs/index.md#protection-pack-recommendations) results in a ~4.6 KB waf log item.  
 
 If your application creates extremely large query strings, URI, headers, etc, this can increase your log size.  The values provided here are reason assumption you can use to accurate create an estimate/ballpark.  For the most accurate answer, enable WAF logging and capture a sample of your requests and calculate your average log size from your actual logs.  
 
 To put these ranges in perspective, one million (1,000,000) WAF requests results in:
+
 - 1.4 GB - 4.6 GB of logs delivered (raw)
 - 280 MB - 920 MB of logs on storage (assuming commpressed to 20%)
 
@@ -465,7 +468,8 @@ On the log delivery front:
 * Smaller average WAF log size and truely massive workloads (tens or hundreds of billions+) are usually most cost effective with Vended Logs.  
 * For larger average WAF object size and most workloads until you are in the tens of billions, Firehose is usually most cost effective.  
 
-On the storage front:  
+On the storage front:
+
 * S3 is the cheapest native AWS storage option  
 * CloudWatch Log Groups are relatively more expesive per GB  
 * While cost is certainly a factor, usually you decide where to store logs for non-cost reasons.  Review the various logging approaches to determine where WAF logs make sense to you.  See [WAF Logging](../../waf-logging/docs/index.md)  
