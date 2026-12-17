@@ -148,6 +148,7 @@ plugins:
             build: true
             nav:
               - 홈: index.md
+              - AWS Security Hub CSPM 모범 사례: guides/security-hub-cspm/index.md
               - AWS Network Firewall 모범 사례: guides/network-firewall/index.md
           - locale: ja
             name: 日本語
