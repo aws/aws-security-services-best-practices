@@ -255,6 +255,17 @@ Traffic reaches the firewall only through a firewall endpoint. Routing traffic d
 
 For architecture patterns and a walkthrough, see [AWS Network Firewall proxy and native NAT gateway integration](https://aws.amazon.com/blogs/networking-and-content-delivery/aws-network-firewall-proxy-and-native-nat-gateway-integration/) and [NAT/Proxy firewalls](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy.html) in the AWS Network Firewall Developer Guide. For where the NAT/Proxy firewall fits in a layered egress design, see [Outbound controls](https://aws.github.io/aws-networking-best-practices/security/outbound/) in the AWS Networking Best Practices guide.
 
+## Automated internet firewall mode (preview)
+
+!!! warning "Preview"
+    Automated internet firewall mode is in [public preview](https://aws.amazon.com/about-aws/whats-new/2026/11/network-firewall-automated-internet/). Don't design production controls around it until it is generally available. For Regions and preview limitations, see [Automated internet firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/internet-gateway-firewall.html) in the AWS Network Firewall Developer Guide.
+
+Automated internet firewall mode runs Network Firewall at the internet gateway of each VPC in scope, with built-in NAT, and needs no route table changes. Only Network Security Manager (NSM) can create or change these firewalls, so they don't fit a deployment that you manage with Network Firewall APIs or AWS Firewall Manager. Use it for internet traffic of VPCs that have an internet gateway. Keep a transit gateway-attached firewall for traffic between VPCs and to on-premises networks, because this mode inspects only traffic that crosses the internet gateway.
+
+During the preview, the mode doesn't work with Regional NAT gateways, ingress routing without NAT, ingress-only VPC Block Public Access, or NAT64. Check the developer guide for the current list before you pilot it.
+
+For the NSM design, NSM policies that don't merge, subnet connectivity types, and rollout, see [Automated internet firewall mode](../../../network-security-manager/firewall-types/network-firewall/automated-internet-firewall/docs/index.md) in the NSM guide.
+
 ## Managing across accounts with AWS Firewall Manager
 
 [AWS Firewall Manager](https://docs.aws.amazon.com/firewall-manager/latest/userguide/what-is-fms.html) provides centralized policy management for Network Firewall across multiple accounts. It automatically deploys firewall endpoints and policies to new accounts and VPCs, and monitors compliance.

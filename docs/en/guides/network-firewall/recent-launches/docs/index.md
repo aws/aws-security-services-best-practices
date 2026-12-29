@@ -4,6 +4,7 @@ This page lists AWS Network Firewall launches since this guide was published, an
 
 | Launch | Launched | Guide status | Guide update |
 |---|---|---|---|
+| [Automated internet firewall mode](#automated-internet-firewall-mode-preview) (**preview**) | November 20, 2026 (preview) | Updated December 2026 | [Deployment architecture](../../deployment-architecture/docs/index.md#automated-internet-firewall-mode-preview), [NSM guide](../../../network-security-manager/firewall-types/network-firewall/automated-internet-firewall/docs/index.md) |
 | [Transit gateway flow log fields for firewall context and 1:1 NAT](#transit-gateway-flow-log-fields-for-firewall-context-and-11-nat) (Amazon VPC) | December 15, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#context-aware-rules), [Logging and monitoring](../../logging-and-monitoring/docs/index.md#flow-logs) |
 | [Active Threat Defense: agentic offensive frameworks](#active-threat-defense-agentic-offensive-frameworks) | December 14, 2026 | Updated December 2026 | [AWS Managed Rules](../../aws-managed-rules/docs/index.md#what-atd-protects-against) |
 | [Container association filter groups](#container-association-filter-groups) (OR and NOT logic) | December 14, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#container-associations) |
@@ -12,6 +13,21 @@ This page lists AWS Network Firewall launches since this guide was published, an
 | [Context-aware rules](#context-aware-rules) | November 16, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#context-aware-rules), [Deployment architecture](../../deployment-architecture/docs/index.md#centralizing-with-transit-gateway-native-attachment) |
 | [Container association wildcard filters](#container-association-wildcard-filters) | October 8, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#container-associations) |
 | [Route 53 Resolved IP Validation](#route-53-resolved-ip-validation) | October 21, 2026 | Updated October 30, 2026 | [Pull request](https://github.com/aws/aws-security-services-best-practices/pulls?q=is%3Apr+%22Route+53+Resolved+IP+Validation+launch+updates%22) |
+
+## Automated internet firewall mode (preview)
+
+Automated internet firewall mode, in public preview, runs Network Firewall at a VPC's internet gateway with built-in NAT and no route changes, deployed and managed only through Network Security Manager. It uses Next Generation policies. This guide covers it as a preview and will be rechecked at general availability.
+
+**Links:**
+
+* [What's New post](https://aws.amazon.com/about-aws/whats-new/2026/11/network-firewall-automated-internet/) (preview)
+* [AWS Network Firewall introduces automated internet firewall mode (preview)](https://aws.amazon.com/blogs/security/aws-network-firewall-introduces-automated-internet-firewall-mode-preview/) (launch blog)
+* [Automated internet firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/internet-gateway-firewall.html) in the AWS Network Firewall Developer Guide
+
+**How this changed the guide:**
+
+* **Deployment architecture:** when to use the mode, what it doesn't replace, and the preview limitations. See [Automated internet firewall mode (preview)](../../deployment-architecture/docs/index.md#automated-internet-firewall-mode-preview).
+* **Network Security Manager guide:** a new page with the NSM design. See [Automated internet firewall mode](../../../network-security-manager/firewall-types/network-firewall/automated-internet-firewall/docs/index.md).
 
 ## Transit gateway flow log fields for firewall context and 1:1 NAT
 
