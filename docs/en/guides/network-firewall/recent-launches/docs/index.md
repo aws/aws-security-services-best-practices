@@ -4,11 +4,25 @@ This page lists AWS Network Firewall launches since this guide was published, an
 
 | Launch | Launched | Guide status | Guide update |
 |---|---|---|---|
+| [Container association filter groups](#container-association-filter-groups) (OR and NOT logic) | December 14, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#container-associations) |
 | [NAT/Proxy firewall](#natproxy-firewall) (Network Firewall proxy with native NAT gateway integration) | November 19, 2026 | Updated December 2026 | [Deployment architecture](../../deployment-architecture/docs/index.md#natproxy-firewall), [Cost considerations](../../cost-considerations/docs/index.md#natproxy-firewall) |
 | [Next Generation firewall policy](#next-generation-firewall-policy) | November 10, 2026 | Updated December 2026 | [Firewall policy configuration](../../firewall-policy-configuration/docs/index.md#next-generation-policies) |
 | [Context-aware rules](#context-aware-rules) | November 16, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#context-aware-rules), [Deployment architecture](../../deployment-architecture/docs/index.md#centralizing-with-transit-gateway-native-attachment) |
 | [Container association wildcard filters](#container-association-wildcard-filters) | October 8, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#container-associations) |
 | [Route 53 Resolved IP Validation](#route-53-resolved-ip-validation) | October 21, 2026 | Updated October 30, 2026 | [Pull request](https://github.com/aws/aws-security-services-best-practices/pulls?q=is%3Apr+%22Route+53+Resolved+IP+Validation+launch+updates%22) |
+
+## Container association filter groups
+
+Container association attribute filters now support OR and NOT logic through attribute filter groups. A container matches when it matches every filter in at least one group, and a negated filter excludes matching containers. Filter groups work with wildcard values.
+
+**Links:**
+
+* [What's New post](https://aws.amazon.com/about-aws/whats-new/2026/12/network-firewall-logical-operators/) (December 14, 2026)
+* [Attribute filter groups](https://docs.aws.amazon.com/network-firewall/latest/developerguide/container-associations.html#container-associations-filter-groups) in the AWS Network Firewall Developer Guide
+
+**How this changed the guide:**
+
+* **Customer managed rules:** when to use filter groups, and how containers without the attribute key behave under a negated filter. See [Container associations](../../customer-managed-rules/docs/index.md#container-associations).
 
 ## NAT/Proxy firewall
 

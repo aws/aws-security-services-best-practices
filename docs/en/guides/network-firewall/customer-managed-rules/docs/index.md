@@ -320,6 +320,13 @@ When one of these requirements isn't met, the rule doesn't match the workload's 
 !!! tip "Best practice"
     A wildcard value such as `payments-*` matches every workload whose attribute value matches, including workloads you add later. Attribute keys must match exactly.
 
+Since December 14, 2026, a monitoring configuration can use **attribute filter groups** instead of a single filter list. A container must match every filter inside a group, and at least one group across groups, and a filter with `Negated` set to `true` excludes matches. Use groups to cover several applications with one association, or to leave out debug or system workloads, instead of creating one association for each.
+
+* A container that doesn't carry a filter's attribute key matches neither the filter nor its negation. A negated filter such as `tier` not equal to `debug` drops unlabeled containers out of the group, so check your labels before you rely on exclusions.
+* A monitoring configuration uses either attribute filters or attribute filter groups, not both, and the configurations you pass on update replace the existing ones.
+
+See [Attribute filter groups](https://docs.aws.amazon.com/network-firewall/latest/developerguide/container-associations.html#container-associations-filter-groups).
+
 Don't modify the Amazon EventBridge rules that Network Firewall manages for Amazon ECS (`NetworkFirewallManagedRule-*`), and remove rule group references before you delete an association. On a transit gateway-attached firewall, combine container associations for pods and tasks with [context-aware rules](#context-aware-rules) for whole VPCs, subnets, and security groups, each in its own rule group. For the per-workload egress pattern, see [Scope egress rules to container workloads](https://aws.github.io/aws-networking-best-practices/security/outbound/#scope-egress-rules-to-container-workloads) in the AWS Networking Best Practices guide.
 
 ## Context-aware rules
