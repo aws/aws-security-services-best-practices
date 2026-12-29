@@ -61,6 +61,50 @@ By implementing Route 53 Resolver DNS Firewall, organizations can significantly 
 [Reference: DNS Query Logging Configuration](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/firewall-resolver-query-logs-configuring.html)
 
 
+### Build Allow Lists from Observed Traffic
+
+!!! note "New: November 17, 2026"
+    DNS Firewall can generate domain allow lists from your VPCs' observed queries. See the [What's New post](https://aws.amazon.com/about-aws/whats-new/2026/11/route-53-dns-firewall-auto-allowlists/).
+
+For workloads that should reach only known domains, run DNS Firewall as an allow list: allow the domains the workload needs, then block everything else. DNS Firewall Advanced customers no longer have to build the list from query logs by hand. DNS Firewall analyzes a look-back window of 1 hour to 7 days, builds the allow list from the domains it observed, and keeps flagging newly observed domains for you to review before they join the list.
+
+* Pick a look-back window that covers the workload's full cycle, such as weekly batch jobs and patching, so the list doesn't miss domains that the workload uses rarely.
+* Review the list before you block. Traffic in the look-back window can include domains you don't want, such as a compromised dependency calling out. The list records what happened, not what should happen.
+* Order the rules so that threat blocks (AWS managed domain lists and DNS Firewall Advanced) come first, then the generated allow list, then a block-all rule last.
+* Review flagged domains on a schedule. A new domain is either a legitimate change, such as a new SDK endpoint, or a sign of something to investigate.
+* The feature is included with DNS Firewall Advanced at no additional cost. It isn't available in the AWS GovCloud (US) or China Regions.
+
+[Reference: DNS Firewall Advanced](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/firewall-advanced.html) and [Build the allow-list with an Automated Allowlist rule](https://aws.github.io/aws-networking-best-practices/security/outbound/#build-the-allow-list-with-an-automated-allowlist-rule) in the AWS Networking Best Practices guide
+
+
+### Add Partner Threat Intelligence Where You Already Use It
+
+!!! note "New: September 29, 2026"
+    Palo Alto Networks Advanced DNS Security is generally available in DNS Firewall. See [Recent launches](#recent-launches).
+
+DNS Firewall rule groups can include partner managed rules, so you can apply a partner's DNS threat intelligence to VPC traffic, and to hybrid traffic through Route 53 Resolver endpoints, without deploying a separate DNS security appliance.
+
+* Use partner rules alongside the AWS managed domain lists, not in place of them. Each source sees different threats.
+* With [Palo Alto Networks Advanced DNS Security](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/firewall-partner-panw.html), you subscribe in the DNS Firewall console and can share licenses across your organization with AWS License Manager. Partner pricing is on the AWS Marketplace listing, in addition to DNS Firewall pricing.
+
+
+### Turn DNS Firewall Activity into Metrics and Alarms
+
+!!! note "New: October 1, 2026"
+    DNS Firewall and Route 53 Global Resolver have an **Analytics** tab. See the [What's New post](https://aws.amazon.com/about-aws/whats-new/2026/10/route-53-dns-analytics-insights/).
+
+Use the DNS Firewall **Analytics** tab to see query patterns, rule effectiveness, and anomalous activity, and create CloudWatch metric filters and alarms from your query logs, for example on blocked queries for each VPC. Alarm against a baseline rather than a fixed number. Standard CloudWatch pricing applies to the metrics you turn on.
+
+[Reference: Turn DNS query logs and DNS Firewall activity into metrics and alarms](https://aws.github.io/aws-networking-best-practices/foundation/dns/#turn-dns-query-logs-and-dns-firewall-activity-into-metrics-and-alarms) in the AWS Networking Best Practices guide
+
+
+### Roll Out New Block Rules with ALERT First
+
+Add a new block rule with the ALERT action, review the matches in the query logs, and then change the action to BLOCK. This matters most for custom domain lists and generated allow lists, where one missing domain breaks an application.
+
+[Reference: Roll out new blocking rules in a non-enforcing action first](https://aws.github.io/aws-networking-best-practices/security/outbound/#roll-out-new-blocking-rules-in-a-non-enforcing-action-first) in the AWS Networking Best Practices guide
+
+
 ### Block Malicious Traffic Closer to the Source
 
 * Use DNS Firewall as early filtering mechanism
@@ -114,7 +158,17 @@ AWS Network Firewall [Route 53 Resolved IP Validation](https://docs.aws.amazon.c
 
 * [AWS Advanced Network Security: Network Firewall & DNS Firewall](https://catalog.workshops.aws/network-security/en-US)
 * [DNS Firewall Overview](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-overview.html)
-* [Automated Allow List Generator Solution](https://github.com/aws-samples/amazon-route-53-resolver-dns-firewall-automation-examples/tree/main/AllowListGenerator)
+* [Automated Allow List Generator Solution](https://github.com/aws-samples/amazon-route-53-resolver-dns-firewall-automation-examples/tree/main/AllowListGenerator) (sample code; DNS Firewall Advanced customers can now [generate allow lists natively](#build-allow-lists-from-observed-traffic))
 * [AWS Security Blog - Protect Against Advanced DNS Threats](https://aws.amazon.com/blogs/security/protect-against-advanced-dns-threats-with-amazon-route-53-resolver-dns-firewall/)
 * [Domain Lists Management Documentation](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall-managed-domain-lists.html)
 
+## Recent launches
+
+| Launch | Launched | Status | Guide section |
+|---|---|---|---|
+| Automated allow list generation (DNS Firewall Advanced) | November 17, 2026 | Generally available | [Build Allow Lists from Observed Traffic](#build-allow-lists-from-observed-traffic) |
+| Network Firewall Route 53 Resolved IP Validation | October 21, 2026 | Generally available | [Use a DNS Firewall Rule Group for Network Firewall Route 53 Resolved IP Validation](#use-a-dns-firewall-rule-group-for-network-firewall-route-53-resolved-ip-validation) |
+| DNS analytics and insights | October 1, 2026 | Generally available | [Turn DNS Firewall Activity into Metrics and Alarms](#turn-dns-firewall-activity-into-metrics-and-alarms) |
+| Palo Alto Networks Advanced DNS Security | September 29, 2026 | Generally available | [Add Partner Threat Intelligence](#add-partner-threat-intelligence-where-you-already-use-it) |
+
+For Network Firewall launches, see [Recent launches](../network-firewall/recent-launches/docs/index.md) in the AWS Network Firewall guide.
