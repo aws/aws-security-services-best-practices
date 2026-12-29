@@ -67,7 +67,7 @@ You can also place the NAT gateway in the same inspection VPC as the firewall, c
 
 #### Choosing between Regional and zonal NAT gateways
 
-A [Regional NAT Gateway](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html) uses one return route table, which can require per-subnet routes to maintain [symmetric routing](https://docs.aws.amazon.com/network-firewall/latest/developerguide/asymmetric-routing.html) through Availability Zone-specific Network Firewall endpoints. At scale, this increases route-management overhead and route-table usage. Zonal NAT gateways use separate per-AZ route tables, allowing summarized routes and simpler symmetric routing.
+A [Regional NAT Gateway](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html) uses one return route table, which can require per-subnet routes to maintain [symmetric routing](https://docs.aws.amazon.com/network-firewall/latest/developerguide/asymmetric-routing.html) through Availability Zone-specific Network Firewall endpoints. At scale, this increases route-management overhead and route-table usage. Zonal NAT gateways use separate per-AZ route tables, allowing summarized routes and simpler symmetric routing. The AWS Networking Best Practices guide recommends Regional NAT gateways as the default for new deployments in general (see [Choose between Regional and zonal NAT gateway](https://aws.github.io/aws-networking-best-practices/connectivity/internet/#choose-between-regional-and-zonal-nat-gateway-ipv4)). When Network Firewall endpoints sit in the egress path, weigh that default against the routing overhead above and check [Cost considerations](../../cost-considerations/docs/index.md) for how NAT gateway charges apply to firewall-processed traffic.
 
 ### Centralizing with Cloud WAN and service insertion
 
@@ -254,6 +254,10 @@ The proxy is part of Network Firewall, so the rest of this guide applies: Surica
 Traffic reaches the firewall only through a firewall endpoint. Routing traffic directly to the firewall's NAT gateway doesn't apply your firewall policy.
 
 For architecture patterns and a walkthrough, see [AWS Network Firewall proxy and native NAT gateway integration](https://aws.amazon.com/blogs/networking-and-content-delivery/aws-network-firewall-proxy-and-native-nat-gateway-integration/) and [NAT/Proxy firewalls](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy.html) in the AWS Network Firewall Developer Guide. For where the NAT/Proxy firewall fits in a layered egress design, see [Outbound controls](https://aws.github.io/aws-networking-best-practices/security/outbound/) in the AWS Networking Best Practices guide.
+
+## Plan capacity before you share a firewall
+
+A centralized firewall, or one with many VPC endpoint associations, puts more traffic and more rules on one set of resources. Plan each capacity dimension before you consolidate: rule group capacity is fixed when you create the rule group, and firewall throughput and other quotas are set per firewall and per Availability Zone. Load test with production-like traffic, and watch the dropped-packet metrics during the test. See [Plan Network Firewall capacity by dimension](https://aws.github.io/aws-networking-best-practices/security/perimeter-inbound/#plan-network-firewall-capacity-by-dimension) in the AWS Networking Best Practices guide and [Network Firewall quotas](https://docs.aws.amazon.com/network-firewall/latest/developerguide/quotas.html).
 
 ## Automated internet firewall mode (preview)
 

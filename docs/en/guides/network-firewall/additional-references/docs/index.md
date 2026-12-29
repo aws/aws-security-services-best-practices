@@ -108,5 +108,7 @@ If you prefer to deploy the workshop into your own environment, the open-source 
 ## Related guides
 
 * [AWS Networking Best Practices - Security](https://aws.github.io/aws-networking-best-practices/security/) - Broader AWS networking security guidance.
+  * [Egress and outbound security](https://aws.github.io/aws-networking-best-practices/security/outbound/) - Default-deny egress with domain allow lists, TLS inspection scope and certificates, and non-enforcing rollout.
+  * [Perimeter and inbound security](https://aws.github.io/aws-networking-best-practices/security/perimeter-inbound/) - Centralized or per-VPC inspection, capacity planning, and moving from a firewall appliance fleet to Network Firewall.
 * [AWS Security Services Best Practices - Firewalls on AWS](../../../firewall-overview/index.md) - Choosing between AWS firewall services (Network Firewall, WAF, security groups, DNS Firewall).
 * [AWS Security Services Best Practices - AWS WAF](../../../waf/index.md) - Best practices for the complementary web application firewall.
