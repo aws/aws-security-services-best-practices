@@ -22,6 +22,8 @@ ATD matches traffic against IP address, domain name, and URL indicators associat
 * **Sinkholes** - Previously abused infrastructure used for malicious purposes (domains, egress direction)
 * **Out-of-band application security testing** - Infrastructure where injected payloads make outbound connections to validate the existence of a vulnerability (IPs and domains, egress direction)
 
+Since December 14, 2026, ATD also carries indicators for agentic offensive frameworks, tools that automate reconnaissance, vulnerability discovery, and attacks. AWS adds these indicators to the rule group for you in every Region where Network Firewall is available, so there's nothing to change. Threat actors use these frameworks to run attacks faster and at larger scale. For moving ATD to drop mode, see [Deploying managed rules in alert mode vs drop mode](#deploying-managed-rules-in-alert-mode-vs-drop-mode). See the [What's New post](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-network-firewall-agentic-offensive-frameworks/) and [Recent launches](../../recent-launches/docs/index.md#active-threat-defense-agentic-offensive-frameworks).
+
 For full details on indicator types and categories, see [Understanding active threat defense managed rule group indicators](https://docs.aws.amazon.com/network-firewall/latest/developerguide/atd-indicators.html).
 
 ### ATD and Amazon GuardDuty
