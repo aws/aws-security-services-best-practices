@@ -36,6 +36,8 @@ Flow logs are published **after a flow has ended**, either gracefully (bidirecti
 * Flow ID (shared with alert logs for correlation)
 * With Route 53 Resolved IP Validation, `netflow.route53_resolved_ip` on the client-to-server record. This is where the policy check reports its result, in alert mode and after you enforce.
 
+On a transit gateway-attached firewall that uses [context-aware rules](../../customer-managed-rules/docs/index.md#context-aware-rules), pair these records with transit gateway flow logs that include the `src-ctx-data` field, which shows the resource context that the transit gateway sent to the firewall. Add `src-nat-addr` and `dst-nat-addr` where transit gateway 1:1 NAT translates addresses before the firewall. See [Transit Gateway Flow Log records](https://docs.aws.amazon.com/vpc/latest/tgw/tgw-flow-logs.html#flow-logs-fields).
+
 For a single TCP flow, Suricata publishes two flow log events: one for client-to-server and one for server-to-client. Both share the same `flow_id`.
 
 !!! note "Flow logs are not real-time"

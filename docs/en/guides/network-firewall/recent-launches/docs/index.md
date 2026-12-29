@@ -4,6 +4,7 @@ This page lists AWS Network Firewall launches since this guide was published, an
 
 | Launch | Launched | Guide status | Guide update |
 |---|---|---|---|
+| [Transit gateway flow log fields for firewall context and 1:1 NAT](#transit-gateway-flow-log-fields-for-firewall-context-and-11-nat) (Amazon VPC) | December 15, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#context-aware-rules), [Logging and monitoring](../../logging-and-monitoring/docs/index.md#flow-logs) |
 | [Active Threat Defense: agentic offensive frameworks](#active-threat-defense-agentic-offensive-frameworks) | December 14, 2026 | Updated December 2026 | [AWS Managed Rules](../../aws-managed-rules/docs/index.md#what-atd-protects-against) |
 | [Container association filter groups](#container-association-filter-groups) (OR and NOT logic) | December 14, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#container-associations) |
 | [NAT/Proxy firewall](#natproxy-firewall) (Network Firewall proxy with native NAT gateway integration) | November 19, 2026 | Updated December 2026 | [Deployment architecture](../../deployment-architecture/docs/index.md#natproxy-firewall), [Cost considerations](../../cost-considerations/docs/index.md#natproxy-firewall) |
@@ -11,6 +12,20 @@ This page lists AWS Network Firewall launches since this guide was published, an
 | [Context-aware rules](#context-aware-rules) | November 16, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#context-aware-rules), [Deployment architecture](../../deployment-architecture/docs/index.md#centralizing-with-transit-gateway-native-attachment) |
 | [Container association wildcard filters](#container-association-wildcard-filters) | October 8, 2026 | Updated December 2026 | [Customer managed rules](../../customer-managed-rules/docs/index.md#container-associations) |
 | [Route 53 Resolved IP Validation](#route-53-resolved-ip-validation) | October 21, 2026 | Updated October 30, 2026 | [Pull request](https://github.com/aws/aws-security-services-best-practices/pulls?q=is%3Apr+%22Route+53+Resolved+IP+Validation+launch+updates%22) |
+
+## Transit gateway flow log fields for firewall context and 1:1 NAT
+
+Transit gateway flow logs have four new fields. `src-ctx-data` records the encoded resource context that the transit gateway sends to a firewall on a network function attachment, which is what [context-aware rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/context-aware-rules.html) match on. `src-nat-addr` and `dst-nat-addr` show addresses after transit gateway 1:1 NAT, and `packets-lost-no-policy` counts packets that no policy-based routing rule matched.
+
+**Links:**
+
+* [What's New post](https://aws.amazon.com/about-aws/whats-new/2026/12/vpc-flow-logs-tgw-nat-routing-firewall/) (December 15, 2026)
+* [Transit Gateway Flow Log records](https://docs.aws.amazon.com/vpc/latest/tgw/tgw-flow-logs.html#flow-logs-fields) in the AWS Transit Gateway Guide
+
+**How this changed the guide:**
+
+* **Customer managed rules:** a troubleshooting step that compares what the transit gateway sent with what the firewall logged. See [Context-aware rules](../../customer-managed-rules/docs/index.md#context-aware-rules).
+* **Logging and monitoring:** pair Network Firewall flow logs with transit gateway flow logs on context-aware and 1:1 NAT networks. See [Flow logs](../../logging-and-monitoring/docs/index.md#flow-logs).
 
 ## Active Threat Defense: agentic offensive frameworks
 
