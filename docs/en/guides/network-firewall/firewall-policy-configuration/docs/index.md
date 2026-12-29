@@ -213,6 +213,21 @@ A Next Generation policy has a **Policy mode**. In **Monitor** mode, the engines
 !!! danger "Common misconfiguration"
     In monitor mode the stream exception policy is Continue. When you switch to enforce mode, your Drop or Reject stream exception setting takes effect and can drop or reset mid-stream connections that the change affects, so plan the cutover.
 
+### Write firewall engine rules that reach their hook
+
+The firewall engine drops by default, so a connection reaches a rule's hook only if your rules accepted it at every earlier hook. Most "everything is dropped" problems on a new Next Generation policy come from a missing earlier accept, not from the rule you're looking at.
+
+!!! danger "Common misconfiguration"
+    An allow rule on a TLS SNI or HTTP host never matches unless the connection first passes the TCP layer. **Accept prior hooks** (the `<` form, such as `tls:<client_hello`) accepts the earlier application-layer hooks only, not the TCP layer. Add TCP carrier rules that accept the handshake in both directions, as shown in [Accepting prior hooks automatically](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-rule-groups-accept-prior-hooks.html).
+
+* **Pick the scope on purpose.** At a TLS hook, `accept:flow` carries the rest of the connection forward on a match, while `accept:hook` accepts only that one state and the handshake stops. For HTTP, prefer `accept:tx` so that each request on a reused connection is checked. See [Best practices for firewall rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-rule-groups-best-practices.html).
+* **Match each keyword at its own hook.** A keyword works only at the hook where its data is available. See [Valid combinations and constraints for firewall rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-rule-constraints.html).
+* **Add `alert` to blocking rules.** A firewall engine `drop` or `reject` rule writes no alert log record unless you chain `alert` to it, for example `drop:flow,alert`. Without it, a connection that the rule blocks leaves no alert record. Default-action hits are logged on their own. See [Best practices for firewall rules](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-rule-groups-best-practices.html) and [Logging for a Next Generation policy](../../logging-and-monitoring/docs/index.md#key-cloudwatch-metrics-to-monitor).
+* **With TLS inspection, allow each stage.** On an inspected connection, an accept at the TCP or TLS handshake stage doesn't cover the decrypted request, which needs its own rule. See [How rules are evaluated for TLS-inspected traffic](https://docs.aws.amazon.com/network-firewall/latest/developerguide/tls-inspection-policy-v2-tls-gate.html).
+
+!!! warning "Bypassing the IPS engine"
+    An accept rule with a secondary `pass` (`accept:flow,pass:flow`) sends the connection past the whole IPS engine, including Active Threat Defense and the AWS managed threat signature rule groups. The console has no control for it, so it appears only in rule strings and the API. Use it only for traffic that you've verified is trusted, such as a known application that trips an irrelevant signature, and scope it as narrowly as you can. See [Bypassing the IPS engine for accepted traffic](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-rule-ips-bypass.html).
+
 ### Move a firewall from Classic to Next Generation
 
 You can't convert a Classic policy into a Next Generation policy, or the reverse; the type is fixed when you create the policy. To move a firewall, build a new Next Generation policy, validate it, and associate it with the firewall in a maintenance window. AWS hasn't published migration guidance for existing policies yet. Until it does, rebuild your rules in the new engines rather than copying them: firewall engine rules need an explicit action scope, `pass` and `alert` aren't primary actions, and the `config` action isn't supported. See [Firewall engine limitations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nwfw-v2-firewall-engine-limitations.html).
