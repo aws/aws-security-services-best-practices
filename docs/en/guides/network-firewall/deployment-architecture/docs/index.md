@@ -131,8 +131,8 @@ If you do end up running more than one deployment model, keep the number of dist
 
 ## AWS Network Firewall Proxy
 
-!!! note "Preview"
-    AWS Network Firewall Proxy is currently in preview. Features and behavior may change before general availability.
+!!! note "Available since November 19, 2026"
+    Network Firewall proxy is available, with native NAT gateway integration. The developer guide calls this a [NAT/Proxy firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy.html), and the preview name `no-source-preservation` below refers to the same deployment mode. See the [What's New post](https://aws.amazon.com/about-aws/whats-new/2026/11/network-firewall-proxy-nat-gateway/). A full update of this section follows in a separate pull request.
 
 [AWS Network Firewall Proxy](https://aws.amazon.com/blogs/networking-and-content-delivery/reintroducing-network-firewall-proxy-for-secure-egress-connectivity/) is an explicit proxy capability built directly into Network Firewall. Rather than transparently intercepting traffic via routing (the default deployment mode), Network Firewall Proxy requires clients to explicitly configure a proxy endpoint. The key difference from the initial preview is that the proxy is now a function of Network Firewall itself, not a separate product. This means you use the same firewall policy, same rule groups, and same management plane for both transparent firewall and explicit proxy use cases.
 
