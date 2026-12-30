@@ -195,7 +195,7 @@ Route 53 Resolved IP Validation isn't available in every Availability Zone. Traf
 ## NAT/Proxy firewall
 
 !!! note "New: November 19, 2026"
-    This section covers the [NAT/Proxy firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy.html) (Network Firewall proxy with native NAT gateway integration), which became generally available on November 19, 2026. See [Recent launches](../../recent-launches/docs/index.md#natproxy-firewall).
+    This section covers the [NAT/Proxy firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy.html) (Network Firewall proxy with native NAT gateway integration), which became available on November 19, 2026. See [Recent launches](../../recent-launches/docs/index.md#natproxy-firewall).
 
 When you create a firewall, you choose its capability: a **routed firewall** or a **NAT/Proxy firewall**. Every deployment model earlier on this page uses a routed firewall, where you send traffic to the firewall endpoint with route tables and the client's source IP address is preserved through inspection. A NAT/Proxy firewall adds two things to the same firewall: an explicit proxy for HTTP and HTTPS, and NAT gateways that the firewall creates in your account, one in each Availability Zone it runs in. One firewall policy governs both the proxied traffic and the routed traffic that passes through the firewall.
 

@@ -70,7 +70,7 @@ Container association attribute filters now support OR and NOT logic through att
 
 ## NAT/Proxy firewall
 
-Network Firewall proxy is generally available, with native NAT gateway integration. You create a firewall as a NAT/Proxy firewall, and it works as an explicit proxy for HTTP and HTTPS and as a transparent firewall with network address translation, both governed by one firewall policy. The firewall creates its own NAT gateway in each Availability Zone it runs in, and other VPCs reach it through VPC endpoint associations. The capability is fixed when you create the firewall.
+Network Firewall proxy is available, with native NAT gateway integration. You create a firewall as a NAT/Proxy firewall, and it works as an explicit proxy for HTTP and HTTPS and as a transparent firewall with network address translation, both governed by one firewall policy. The firewall creates its own NAT gateway in each Availability Zone it runs in, and other VPCs reach it through VPC endpoint associations. The capability is fixed when you create the firewall.
 
 **Links:**
 

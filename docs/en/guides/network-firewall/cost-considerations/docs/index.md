@@ -27,7 +27,7 @@ Network Firewall pricing consists of:
 ### NAT/Proxy firewall
 
 !!! note "New: November 19, 2026"
-    This section covers the [NAT/Proxy firewall](../../deployment-architecture/docs/index.md#natproxy-firewall), which became generally available on November 19, 2026. See [Recent launches](../../recent-launches/docs/index.md#natproxy-firewall).
+    This section covers the [NAT/Proxy firewall](../../deployment-architecture/docs/index.md#natproxy-firewall), which became available on November 19, 2026. See [Recent launches](../../recent-launches/docs/index.md#natproxy-firewall).
 
 A NAT/Proxy firewall uses the standard Network Firewall pricing dimensions. From the [Network Firewall pricing](https://aws.amazon.com/network-firewall/pricing/) page: "You pay the standard hourly rate per region and Availability Zone for the firewall endpoint. You also pay the standard rate for Network Firewall traffic processing, and for optional features of Advanced Inspection endpoint and Advanced Threat Protection traffic processing." Other VPCs reach the firewall through VPC endpoint associations, which have "a separate, reduced hourly rate per region and Availability Zone".
 

@@ -90,7 +90,7 @@ For the full trade-off analysis, see [Comparing decentralized vs. centralized IP
 
 ## AWS Network Firewall NAT/Proxy firewall
 
-For organizations that need explicit forward-proxy semantics for outbound traffic, a Network Firewall [NAT/Proxy firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy.html) (generally available since November 19, 2026) provides a managed alternative to self-hosted Squid or proxy fleets. It is a capability that you choose when you create the firewall: the firewall works as an explicit HTTP and HTTPS proxy and as a transparent firewall, and it sends traffic out through NAT gateways that it creates in your account. The same firewall policy and rule groups govern both.
+For organizations that need explicit forward-proxy semantics for outbound traffic, a Network Firewall [NAT/Proxy firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/nfw-proxy.html) (available since November 19, 2026) provides a managed alternative to self-hosted Squid or proxy fleets. It is a capability that you choose when you create the firewall: the firewall works as an explicit HTTP and HTTPS proxy and as a transparent firewall, and it sends traffic out through NAT gateways that it creates in your account. The same firewall policy and rule groups govern both.
 
 Clients send proxy requests to the firewall's proxy hostname rather than relying on VPC route tables, and other VPCs reach the firewall through VPC endpoint associations. Because the NAT gateway replaces the source address, VPCs with overlapping CIDR ranges can share one egress point.
 
