@@ -61,7 +61,7 @@ You must import a Certificate Authority (CA) certificate into ACM. This CA's pri
 If these requirements are not met, you receive: *"CertificateAuthorityArn is invalid because it references a certificate authority that doesn't comply with RFC 5280 basic constraints."* Verify that your CA certificate includes both the Basic Constraints and Key Usage extensions with the required values.
 
 !!! danger "Common misconfiguration"
-    You cannot use a public CA (DigiCert, GoDaddy, etc.) for outbound TLS inspection. The SSL proxy needs the CA private key to dynamically sign certificates. Public CAs never provide CA private keys. Certificates issued by AWS Private CA are also [not supported](https://docs.aws.amazon.com/network-firewall/latest/developerguide/tls-inspection-certificate-requirements.html) for outbound TLS inspection. You must generate your own private CA (for example, with OpenSSL or Microsoft AD CS), import the CA certificate and private key into ACM, and distribute the CA certificate to client trust stores.
+    You cannot use a public CA (DigiCert, GoDaddy, etc.) for outbound TLS inspection. The SSL proxy needs the CA private key to dynamically sign certificates. Public CAs never provide CA private keys. Use a CA certificate (Basic Constraints CA:TRUE) that you import into ACM with its private key and certificate chain. It can be self-signed, signed by your own CA (for example, OpenSSL or Microsoft AD CS), or a subordinate CA issued by [AWS Private CA](https://docs.aws.amazon.com/network-firewall/latest/developerguide/tls-inspection-certificate-requirements.html#tls-certificate-via-pca). You can't reference an AWS Private CA ARN directly, or use a certificate that isn't a CA certificate, such as an ACM public or private certificate. Distribute the CA certificate to client trust stores.
 
 ### Installing the CA certificate on clients
 
@@ -110,7 +110,7 @@ Note that session holding is incompatible with the "Application drop established
 
 * TLS versions 1.1, 1.2, and 1.3 are supported
 * Network Firewall only supports a specific list of client cipher suites
-* TLS inspection is **not supported** for firewalls using the multi-endpoint (VPC endpoint associations) feature
+* TLS inspection works on the firewall's primary endpoints and on VPC endpoint associations in the same account. A firewall can't have both a TLS inspection configuration and a VPC endpoint association from another account ([limitations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-and-firewall-endpoints-considerations.html))
 * TLS inspection has its own pricing tier (Advanced Inspection endpoint + traffic processing). See [Cost considerations](../../cost-considerations/docs/index.md) and [Network Firewall pricing](https://aws.amazon.com/network-firewall/pricing/)
 * Traffic in TLS inspection scope will have `"tls_inspected": true` in firewall log events
 
